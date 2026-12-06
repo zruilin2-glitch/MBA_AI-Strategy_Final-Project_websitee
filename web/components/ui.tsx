@@ -63,7 +63,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
           <h3 className="display text-[28px] text-green">
             <Link href={`/shop/${p.slug}`} className="hover:underline decoration-2 underline-offset-4">{p.name}</Link>
           </h3>
-          <p className="font-bold tabular-nums text-toast">{p.variants.length > 1 ? `from ${money(fromPrice(p))}` : money(v.price)}</p>
+          <p className="font-bold tabular-nums text-green">{p.variants.length > 1 ? `from ${money(fromPrice(p))}` : money(v.price)}</p>
         </div>
         <p className="text-[15px] text-pine/75">{p.tagline}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-2">

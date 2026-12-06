@@ -37,7 +37,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
   return (
     <>
       <nav className="wrap pt-6 text-sm" aria-label="Breadcrumb">
-        <Link href="/shop" className="font-bold text-pine/60 hover:text-green">Shop</Link>
+        <Link href="/shop" className="font-bold text-pine/75 hover:text-green">Shop</Link>
         <span className="mx-2 text-pine/30">/</span>
         <span className="font-bold">{p.name}</span>
       </nav>

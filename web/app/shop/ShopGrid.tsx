@@ -35,7 +35,7 @@ export function ShopGrid() {
           ))}
         </div>
         <label className="relative flex items-center gap-2 text-sm font-bold">
-          <span className="text-pine/60">Sort by</span>
+          <span className="text-pine/75">Sort by</span>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
@@ -48,7 +48,7 @@ export function ShopGrid() {
           <ChevronIcon width={16} className="pointer-events-none absolute right-3" />
         </label>
       </div>
-      <p className="mt-6 text-sm text-pine/60" aria-live="polite">
+      <p className="mt-6 text-sm text-pine/75" aria-live="polite">
         {list.length} {list.length === 1 ? "product" : "products"} · Demo pricing
       </p>
       <div className="mt-6 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

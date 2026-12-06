@@ -30,7 +30,7 @@ function PickCard({ pick }: { pick: Pick }) {
       </Link>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{p.name}</p>
-        <p className="text-xs text-pine/65">
+        <p className="text-xs text-pine/75">
           {v.label} · {money(v.price)}
         </p>
       </div>
@@ -216,7 +216,7 @@ export function ChatWidget() {
               }
             }}
             placeholder="Who's in your crew?"
-            className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl bg-white px-4 py-2.5 text-[15px] outline-none ring-1 ring-pine/10 placeholder:text-pine/45 focus:ring-2 focus:ring-green"
+            className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl bg-white px-4 py-2.5 text-[15px] outline-none ring-1 ring-pine/10 placeholder:text-pine/75 focus:ring-2 focus:ring-green"
           />
           <button
             type="submit"
@@ -227,7 +227,7 @@ export function ChatWidget() {
             <SendIcon />
           </button>
         </form>
-        <p className="bg-oat px-4 pb-3 text-center text-[11px] text-pine/55">AI can make mistakes. Not vet or nutrition advice.</p>
+        <p className="bg-oat px-4 pb-3 text-center text-[11px] text-pine/75">AI can make mistakes. Not vet or nutrition advice.</p>
       </section>
     </>
   );

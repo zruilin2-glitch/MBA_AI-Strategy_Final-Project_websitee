@@ -117,7 +117,7 @@ export function CartDrawer() {
               <span>Subtotal</span>
               <span className="tabular-nums">{money(subtotal)}</span>
             </div>
-            <p className="mt-1 text-xs text-pine/60">Demo pricing. Taxes and shipping at checkout.</p>
+            <p className="mt-1 text-xs text-pine/75">Demo pricing. Taxes and shipping at checkout.</p>
             <Link
               href="/checkout"
               onClick={() => setOpen(false)}

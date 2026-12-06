@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00+08:00",
+  "title": "Design System: HUDDLE",
+  "extensions": {
+    "colorMeta": {
+      "huddle-green": { "role": "primary", "displayName": "Huddle Green 球場綠", "canonical": "oklch(43.5% 0.077 150.0)", "tonalRamp": ["#001200", "#022D10", "#1E4A2A", "#3D6A47", "#5F8967", "#82AA89", "#AACFB0", "#D6F9DC"] },
+      "toast": { "role": "primary", "displayName": "Toast 烤餅棕", "canonical": "oklch(57.4% 0.082 64.9)", "tonalRamp": ["#1B0400", "#391B00", "#59370F", "#7C542B", "#9F7347", "#C0956C", "#E4BB95", "#FFE7C3"] },
+      "biscuit": { "role": "secondary", "displayName": "Biscuit 餅乾黃", "canonical": "oklch(84.2% 0.067 79.4)", "tonalRamp": ["#140900", "#2F2108", "#4D3D21", "#6E5A3B", "#907A56", "#B39B73", "#DBC094", "#FFEBC0"] },
+      "sage": { "role": "secondary", "displayName": "Sage 鼠尾草", "canonical": "oklch(77.1% 0.050 133.7)", "tonalRamp": ["#060E02", "#1D2816", "#384430", "#54634B", "#738369", "#93A587", "#B8CBAC", "#E3F6D8"] },
+      "oat": { "role": "neutral", "displayName": "Oat 燕麥白", "canonical": "oklch(95.3% 0.017 88.0)", "tonalRamp": ["#0E0B04", "#27241B", "#433F36", "#615D53", "#817D72", "#A39E93", "#C9C4B8", "#F3EEE2"] },
+      "pine": { "role": "neutral", "displayName": "Pine 深松綠", "canonical": "oklch(32.3% 0.050 152.7)", "tonalRamp": ["#001003", "#0F2B18", "#2B4733", "#4A6551", "#6B8571", "#8DA693", "#B4CBB9", "#E0F5E5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "每頁一個 h1，Barlow Condensed 700 全大寫；首頁 hero 用最大的 clamp。" },
+      "headline": { "displayName": "Headline", "purpose": "首頁 section 標題，前面帶使用者指定的 01–06 編號（0.45em，屬於 h2 本身）。" },
+      "title": { "displayName": "Title", "purpose": "商品卡名稱、drawer 與摘要標題、crew 成員名（28–48px）。" },
+      "numeral": { "displayName": "Numeral", "purpose": "Toast 色的大數字：subscribe 步驟與記分板式的數字。" },
+      "body-lead": { "displayName": "Body lead", "purpose": "Hero 與 section 的導言，34–60ch。" },
+      "body": { "displayName": "Body", "purpose": "一般內文與 FAQ 答案，最寬 65ch。" },
+      "label": { "displayName": "Label", "purpose": "按鈕、導覽、表單 label、chip；用粗體區分，不轉大寫、不加字距。" }
+    },
+    "shadows": [
+      { "name": "drawer-edge", "value": "-12px 0 40px rgb(30 59 39 / 0.18)", "purpose": "Cart drawer 打開時的左側陰影，關上時一起移除。" },
+      { "name": "floating-launcher", "value": "0 10px 30px rgb(30 59 39 / 0.35)", "purpose": "右下角 Ask Huddle AI launcher。" },
+      { "name": "floating-panel", "value": "0 20px 60px rgb(30 59 39 / 0.3)", "purpose": "Chat 面板，搭配 1px Pine 10% ring。" },
+      { "name": "lifted-card", "value": "0 2px 10px rgb(30 59 39 / 0.08)", "purpose": "Chat 裡的推薦商品卡。" },
+      { "name": "header-hairline", "value": "0 1px 0 rgb(30 59 39 / 0.1)", "purpose": "導覽列捲動後的底線。" }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "全站預設 easing；UI 160–320ms，hero 700–1200ms。" },
+      { "name": "ease-drawer", "value": "cubic-bezier(0.32, 0.72, 0, 1)", "purpose": "只給 cart drawer，420ms。" },
+      { "name": "press", "value": "transform 160ms ease-out; active scale(0.97)", "purpose": "所有可按元素的按壓回饋。" },
+      { "name": "reveal", "value": "opacity + translateY(16px), 600ms ease-out, stagger 70ms", "purpose": "捲動進場；內容預設可見，JS 加上 .reveal-ready 才啟用。" },
+      { "name": "pad-in", "value": "900ms ease-out, delay 200ms + 110ms × i, from translate(dx,dy) scale(0.85)", "purpose": "Hero 招牌時刻：四顆指墊從四角飛入圍成 logo 掌印。" },
+      { "name": "palm-in", "value": "700ms ease-out, delay 120ms, from scale(0.9) translateY(12px)", "purpose": "Hero 掌心長出。" },
+      { "name": "ring-in", "value": "1200ms ease-out, delay 700ms, from scale(1.15)", "purpose": "Hero 虛線圓圈與標籤收攏。" },
+      { "name": "bump", "value": "360ms ease-out, scale(1.35) at 40%", "purpose": "Cart 數量徽章在加入商品時跳一下。" },
+      { "name": "chat-panel", "value": "transform 260ms ease-out, opacity 200ms; scale 0.95 → 1 from bottom-right", "purpose": "Chat 面板開關。" },
+      { "name": "reduced-motion", "value": "hero 與 bump 關閉；reveal 只剩 300ms 淡入；typing 改 1.4s 透明度；transition 0.01ms；smooth scroll 關閉", "purpose": "prefers-reduced-motion: reduce。" }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主要行動：Green pill，hover 變 Pine，按下縮 0.97。",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Shop the lineup <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); font-weight: 700; padding: 16px 28px; border-radius: 9999px; text-decoration: none; border: none; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease; } .ds-btn-primary:hover { background: var(--color-pine, #1E3B27); } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-green, #2F5D3A); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "次要行動（Ask Huddle AI）：2px Green 邊框 pill，hover 填滿。",
+      "html": "<button class=\"ds-btn-secondary\">Ask Huddle AI</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: var(--color-green, #2F5D3A); border: 2px solid var(--color-green, #2F5D3A); font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); font-weight: 700; font-size: 16px; padding: 14px 28px; border-radius: 9999px; cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease, color 200ms ease; } .ds-btn-secondary:hover { background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-green, #2F5D3A); outline-offset: 3px; }"
+    },
+    {
+      "name": "On-green Button",
+      "kind": "button",
+      "refersTo": "button-on-green",
+      "description": "綠底或 Pine 底上的主要行動：Biscuit pill，hover 變 Oat；focus 改 Biscuit。",
+      "html": "<div class=\"ds-green-field\"><button class=\"ds-btn-on-green\">Try it now</button></div>",
+      "css": ".ds-green-field { background: var(--color-green, #2F5D3A); padding: 32px; border-radius: 32px; } .ds-btn-on-green { background: var(--color-biscuit, #E3C79A); color: var(--color-pine, #1E3B27); border: none; font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); font-weight: 700; font-size: 16px; padding: 16px 28px; border-radius: 9999px; cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease; } .ds-btn-on-green:hover { background: var(--color-oat, #F4EFE3); } .ds-btn-on-green:active { transform: scale(0.97); } .ds-btn-on-green:focus-visible { outline: 2px solid var(--color-biscuit, #E3C79A); outline-offset: 3px; }"
+    },
+    {
+      "name": "Crew and Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-crew",
+      "description": "Crew chip 標示誰能一起吃；filter chip 選中時實心 Green。",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip-crew\">Kids</span><span class=\"ds-chip-crew\">Dogs</span><button class=\"ds-chip-filter\" aria-pressed=\"true\">All</button><button class=\"ds-chip-filter\" aria-pressed=\"false\">For cats</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); } .ds-chip-crew { background: rgb(168 188 156 / 0.45); color: var(--color-pine, #1E3B27); font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 9999px; } .ds-chip-filter { background: rgb(30 59 39 / 0.05); color: var(--color-pine, #1E3B27); border: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 9999px; cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease; } .ds-chip-filter:hover { background: rgb(30 59 39 / 0.1); } .ds-chip-filter[aria-pressed=\"true\"] { background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); } .ds-chip-filter:active { transform: scale(0.97); } .ds-chip-filter:focus-visible { outline: 2px solid var(--color-green, #2F5D3A); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Checkout 欄位：白底、2px Pine 15% 邊框、16px 圓角，focus 邊框變 Green。",
+      "html": "<label class=\"ds-field\"><span>Email</span><input class=\"ds-input\" type=\"email\" /></label>",
+      "css": ".ds-field { display: block; font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); color: var(--color-pine, #1E3B27); } .ds-field span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; } .ds-input { height: 48px; width: 100%; background: #FFFFFF; border: 2px solid rgb(30 59 39 / 0.15); border-radius: 16px; padding: 0 16px; font: inherit; color: inherit; outline: none; transition: border-color 150ms ease; } .ds-input:focus { border-color: var(--color-green, #2F5D3A); }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Pine announcement bar + Oat 導覽列，右邊是 secondary pill 與帶 Biscuit 徽章的 cart pill。",
+      "html": "<div class=\"ds-nav-wrap\"><p class=\"ds-announce\">Free shipping over $35 · Subscribe &amp; save 10%</p><nav class=\"ds-nav\"><svg class=\"ds-nav-logo\" viewBox=\"71 34 250 250\" aria-label=\"HUDDLE\"><g fill=\"#2F5D3A\"><path d=\"M200 150 C242 150 272 190 272 218 C272 244 246 250 200 250 C154 250 128 244 128 218 C128 190 158 150 200 150 Z\"/><circle cx=\"116\" cy=\"146\" r=\"24\"/><ellipse cx=\"94\" cy=\"152\" rx=\"9\" ry=\"18\" transform=\"rotate(18 94 152)\"/><ellipse cx=\"138\" cy=\"152\" rx=\"9\" ry=\"18\" transform=\"rotate(-18 138 152)\"/><circle cx=\"166\" cy=\"96\" r=\"28\"/><circle cx=\"232\" cy=\"104\" r=\"20\"/><circle cx=\"284\" cy=\"148\" r=\"23\"/><path d=\"M264 140 L266 112 L284 128 Z\"/><path d=\"M284 128 L302 112 L304 140 Z\"/></g></svg><a href=\"#\" class=\"ds-nav-link is-active\">Shop</a><a href=\"#\" class=\"ds-nav-link\">FAQ</a><span class=\"ds-nav-spacer\"></span><button class=\"ds-nav-cart\">Cart <span class=\"ds-nav-badge\">2</span></button></nav></div>",
+      "css": ".ds-nav-wrap { font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); color: var(--color-pine, #1E3B27); } .ds-announce { margin: 0; background: var(--color-pine, #1E3B27); color: var(--color-oat, #F4EFE3); font-size: 13px; text-align: center; padding: 8px 20px; } .ds-nav { display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 40px; background: var(--color-oat, #F4EFE3); box-shadow: 0 1px 0 rgb(30 59 39 / 0.1); } .ds-nav-logo { height: 36px; width: 36px; } .ds-nav-link { font-size: 15px; font-weight: 700; color: inherit; text-decoration: none; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-nav-link:hover, .ds-nav-link.is-active { text-decoration-line: underline; color: var(--color-green, #2F5D3A); } .ds-nav-spacer { flex: 1; } .ds-nav-cart { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 16px; border: none; border-radius: 9999px; background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); font: 700 14px var(--font-sans, 'Nunito Sans', system-ui, sans-serif); cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease; } .ds-nav-cart:hover { background: var(--color-pine, #1E3B27); } .ds-nav-cart:active { transform: scale(0.97); } .ds-nav-badge { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 9999px; background: var(--color-biscuit, #E3C79A); color: var(--color-pine, #1E3B27); font-size: 12px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-tile",
+      "description": "4:5 品牌色 tile + Bag placeholder；hover 時 bag 上移 8px 並轉 −2°；圓形加入按鈕。",
+      "html": "<article class=\"ds-card\"><a class=\"ds-card-tile\" href=\"#\"><svg class=\"ds-card-bag\" viewBox=\"0 0 200 260\" aria-label=\"Flavor A bag (placeholder)\"><path d=\"M36 22h128l-4 18H40z\" fill=\"#2F5D3A\"/><path d=\"M40 40h120c10 70 14 140 12 196a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12c-2-56 2-126 12-196Z\" fill=\"#A8BC9C\"/><text x=\"100\" y=\"178\" text-anchor=\"middle\" fill=\"#1E3B27\" style=\"font: 700 46px 'Barlow Condensed', 'Arial Narrow', sans-serif\">07</text><text x=\"100\" y=\"210\" text-anchor=\"middle\" fill=\"#1E3B27\" style=\"font: 700 17px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0.12em\">FLAVOR A</text><rect x=\"54\" y=\"222\" width=\"92\" height=\"3\" rx=\"1.5\" fill=\"#2F5D3A\"/></svg><span class=\"ds-card-size\">Snack bag</span></a><div class=\"ds-card-body\"><h3 class=\"ds-card-name\">Flavor A</h3><p class=\"ds-card-tag\">Made to share.</p><button class=\"ds-card-add\" aria-label=\"Add Flavor A to cart\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 6v12M6 12h12\"/></svg></button></div></article>",
+      "css": ".ds-card { width: 280px; font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); color: var(--color-pine, #1E3B27); } .ds-card-tile { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; background: rgb(168 188 156 / 0.35); } .ds-card-bag { height: 72%; transition: transform 500ms cubic-bezier(0.22,1,0.36,1); } .ds-card:hover .ds-card-bag { transform: translateY(-8px) rotate(-2deg); } .ds-card-size { position: absolute; left: 16px; top: 16px; background: var(--color-oat, #F4EFE3); border-radius: 9999px; padding: 4px 12px; font-size: 12px; font-weight: 700; } .ds-card-body { position: relative; padding: 16px 4px 0; } .ds-card-name { margin: 0; font: 700 28px/0.92 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif); text-transform: uppercase; letter-spacing: 0.01em; color: var(--color-green, #2F5D3A); } .ds-card-tag { margin: 8px 0 0; font-size: 15px; color: rgb(30 59 39 / 0.75); } .ds-card-add { position: absolute; right: 4px; top: 16px; display: grid; place-items: center; width: 40px; height: 40px; border: none; border-radius: 9999px; background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease; } .ds-card-add:hover { background: var(--color-pine, #1E3B27); } .ds-card-add:active { transform: scale(0.97); } .ds-card-add:focus-visible { outline: 2px solid var(--color-green, #2F5D3A); outline-offset: 3px; }"
+    },
+    {
+      "name": "Chat Bubbles",
+      "kind": "custom",
+      "refersTo": "chat-panel",
+      "description": "Huddle AI 對話：使用者 Green 泡泡右下收尖，AI 白泡泡左下收尖，下方三顆 typing dot。",
+      "html": "<div class=\"ds-chat\"><p class=\"ds-bubble ds-bubble-user\">I've got a 6-year-old and a golden retriever.</p><p class=\"ds-bubble ds-bubble-ai\">Nice crew. Flavor C is built for kids and dogs.</p><div class=\"ds-typing\" aria-label=\"typing\"><span></span><span></span><span></span></div></div>",
+      "css": ".ds-chat { display: flex; flex-direction: column; gap: 12px; width: 360px; padding: 16px; background: var(--color-oat, #F4EFE3); border-radius: 28px; box-shadow: 0 20px 60px rgb(30 59 39 / 0.3); font-family: var(--font-sans, 'Nunito Sans', system-ui, sans-serif); } .ds-bubble { margin: 0; max-width: 85%; padding: 10px 16px; border-radius: 24px; font-size: 15px; line-height: 1.375; } .ds-bubble-user { align-self: flex-end; background: var(--color-green, #2F5D3A); color: var(--color-oat, #F4EFE3); border-bottom-right-radius: 8px; } .ds-bubble-ai { align-self: flex-start; background: #FFFFFF; color: var(--color-pine, #1E3B27); border-bottom-left-radius: 8px; } .ds-typing { display: flex; gap: 4px; align-items: center; justify-content: center; width: 64px; padding: 14px 0; background: #FFFFFF; border-radius: 24px 24px 24px 8px; } .ds-typing span { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-green, #2F5D3A); animation: ds-typing 900ms cubic-bezier(0.45,0,0.55,1) infinite; } .ds-typing span:nth-child(2) { animation-delay: 120ms; } .ds-typing span:nth-child(3) { animation-delay: 240ms; } @keyframes ds-typing { 0%, 100% { opacity: 0.3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } } @media (prefers-reduced-motion: reduce) { .ds-typing span { animation: ds-typing-fade 1.4s ease infinite; } @keyframes ds-typing-fade { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } } }"
+    },
+    {
+      "name": "Crew Paw Glyph",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "完整 logo 掌印（路徑照抄 brand/logo/huddle-symbol.svg），只把一位成員的指墊填 Green，其餘 Sage 45%。",
+      "html": "<svg class=\"ds-crew\" viewBox=\"71 34 250 250\" aria-hidden=\"true\"><path fill=\"rgb(168 188 156 / 0.45)\" d=\"M200 150 C242 150 272 190 272 218 C272 244 246 250 200 250 C154 250 128 244 128 218 C128 190 158 150 200 150 Z\"/><g fill=\"rgb(168 188 156 / 0.45)\"><circle cx=\"116\" cy=\"146\" r=\"24\"/><ellipse cx=\"94\" cy=\"152\" rx=\"9\" ry=\"18\" transform=\"rotate(18 94 152)\"/><ellipse cx=\"138\" cy=\"152\" rx=\"9\" ry=\"18\" transform=\"rotate(-18 138 152)\"/></g><circle fill=\"#2F5D3A\" cx=\"166\" cy=\"96\" r=\"28\"/><circle fill=\"rgb(168 188 156 / 0.45)\" cx=\"232\" cy=\"104\" r=\"20\"/><g fill=\"rgb(168 188 156 / 0.45)\"><circle cx=\"284\" cy=\"148\" r=\"23\"/><path d=\"M264 140 L266 112 L284 128 Z\"/><path d=\"M284 128 L302 112 L304 140 Z\"/></g></svg>",
+      "css": ".ds-crew { width: 96px; height: 96px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Huddle",
+    "overview": "整個介面就是一場 huddle：所有東西都往同一包零食收攏。Oat 燕麥白是場邊，Huddle Green 是球場，而且綠色出現時就整塊佔掉一個 section 或一個大面板，像草皮，不是細線點綴。標題用 Barlow Condensed，放很大、全大寫，像球衣號碼和記分板；內文是 Nunito Sans，圓潤、好讀、不說教。\n\n密度是 editorial 的：section 之間留很大的呼吸（96–112px），標題吃掉版面寬度，內容少而大。動畫克制，只有兩個招牌時刻：hero 的四顆指墊從四角飛進來圍成掌印，以及加入購物車時的 morph 和數字 bump。其他互動都在 160–320ms 內收工。商品沒有照片，用品牌色畫的扁平零食袋加上球衣號碼代替；logo 的掌印幾何是整個系統唯一的圖形母體，只能照抄，不能重畫。\n\n這個 world 拒絕 DTC 的預設套路：生活照 hero 加三張 benefit icon 卡片。",
+    "keyCharacteristics": [
+      "Oat 底、Green/Pine 整塊色域、Toast 只給大數字和價格、Biscuit 只在綠底上當重點。",
+      "Barlow Condensed 700 全大寫、line-height 0.92，尺寸用 clamp 隨 viewport 放大。",
+      "所有按鈕都是 full pill，icon-only 按鈕是正圓。",
+      "大面板圓角 28–32px，跟 logo 的柔軟度一致。",
+      "平面為主，陰影只給浮在頁面上的層（drawer、chat），而且一律帶 Pine 色調。",
+      "品牌 logo 的 symbol 幾何直接複製使用，hero 動畫的最後一格就是 logo 本身。"
+    ],
+    "rules": [
+      { "name": "The Turf Rule", "body": "Green 和 Pine 要嘛整塊佔掉一個 section 或大面板（hero 圖區、Ask section、結尾 CTA、footer），要嘛是實心的按鈕；不拿來做細邊框裝飾或漸層。", "section": "colors" },
+      { "name": "The Scoreboard Rule", "body": "Toast 是記分板的顏色：只給 display 數字、價格和一個強調字。放在 Oat 上時只用於 24px 以上的字（對比 3.9，品牌規範）。", "section": "colors" },
+      { "name": "The Biscuit-on-Green Rule", "body": "在 Green/Pine 底上，強調色只用 Biscuit，focus outline 也跟著切成 Biscuit（`.on-green` 範圍）。", "section": "colors" },
+      { "name": "The 70% Floor Rule", "body": "24px 以下的 Pine 文字放在 Oat 上，透明度最低 70%（約 4.6:1，剛好過 WCAG AA）。內文用 80%，次要說明用 70–75%。", "section": "colors" },
+      { "name": "The Jersey Rule", "body": "只有 Barlow Condensed 會轉大寫，而且只在 display 尺寸（20px 以上）。Nunito Sans 永遠保持原本的大小寫；不做小字加寬字距的全大寫標籤。", "section": "typography" },
+      { "name": "The Pinned Numbers Rule", "body": "首頁 section 標題前的 01–06 編號是使用者在 2026-12-06 訪談中指定的（hiphotoface 風格），所以保留。編號放在 h2 裡面，是標題的一部分（0.45em、Toast，綠底上改 Biscuit），不是標題上方另起一行的小標。其他頁面不自動沿用。", "section": "typography" },
+      { "name": "The Flat Turf Rule", "body": "頁面內的東西靜止時都是平的；只有 drawer、chat、launcher 這類浮動層有陰影，而且陰影是 Pine 色調的柔和擴散，不用硬邊位移陰影。", "section": "elevation" },
+      { "name": "The Exact Paw Rule", "body": "掌印 symbol 一律直接複製 `brand/logo/huddle-symbol.svg` 的路徑（viewBox 71 34 250 250），不重畫、不變形、不改比例；只能用品牌色填色。動畫只能動進場，最後一格必須跟 logo 完全一樣。導覽列與 footer 用 `brand/logo/` 的正式 SVG 檔。", "section": "shapes" }
+    ],
+    "dos": [
+      "**Do** 讓 Green 或 Pine 整塊佔掉 section 或大面板（32px 圓角），把 Oat 當場邊。",
+      "**Do** 所有 display 文字用 Barlow Condensed 700 全大寫、line-height 0.92，尺寸用 clamp。",
+      "**Do** 所有按鈕都做成 pill，icon-only 做成正圓，並套用 `.press` 的 0.97 縮放。",
+      "**Do** Toast 只給 display 數字、價格和一個強調字；在 Oat 上只用 24px 以上。",
+      "**Do** 綠底上的強調色和 focus outline 都換成 Biscuit。",
+      "**Do** 掌印 symbol 一律從 `brand/logo/huddle-symbol.svg` 複製路徑，只動進場、不動最後一格。",
+      "**Do** 浮動層（drawer、chat）的陰影用 Pine 色調；頁面內容保持平面。",
+      "**Do** 動畫預設 ease-out `cubic-bezier(0.22, 1, 0.36, 1)`、160–320ms，並且每個動畫都寫好 reduced-motion 的版本。",
+      "**Do** 小於 24px 的 Pine 文字在 Oat 上保持至少 70% 透明度。"
+    ],
+    "donts": [
+      "**Don't** 在標題上方放 kicker 或 eyebrow（小字、全大寫、加寬字距的標籤）。Section 編號只能是 h2 的一部分。",
+      "**Don't** 做生活照 hero 加三張 benefit icon 卡片的 DTC 套路，也不要用 icon 三連排來講賣點。",
+      "**Don't** 重畫、變形、或重新排版 logo 和掌印 symbol；不要用 Barlow 打出「HUDDLE」來代替正式 logo 檔。",
+      "**Don't** 新增品牌色票以外的顏色；白色只能當輸入框與卡片表面。",
+      "**Don't** 用中性黑色陰影或硬邊位移陰影。",
+      "**Don't** 在商品圖的位置放假照片或 AI 生成的包裝；包裝定案前用 Bag placeholder。",
+      "**Don't** 把 Nunito Sans 轉成全大寫，也不要給它加寬字距。"
+    ]
+  }
+}

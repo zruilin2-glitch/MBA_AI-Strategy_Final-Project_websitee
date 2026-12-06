@@ -44,7 +44,7 @@ export function Lineup() {
       </div>
       <div className="mt-6 flex items-center justify-end gap-3">
         <p className="mr-2 text-sm font-bold tabular-nums" aria-live="polite">
-          {String(idx + 1).padStart(2, "0")} <span className="text-pine/40">/ {String(total).padStart(2, "0")}</span>
+          {String(idx + 1).padStart(2, "0")} <span className="text-pine/75">/ {String(total).padStart(2, "0")}</span>
         </p>
         <button onClick={() => go(-1)} disabled={idx === 0} className="press grid h-11 w-11 place-items-center rounded-full border-2 border-green text-green hover:bg-green hover:text-oat disabled:opacity-30" aria-label="Previous products">
           <ArrowIcon className="rotate-180" />

@@ -85,7 +85,7 @@ export default function Checkout() {
                   </div>
                   <div className="flex-1 text-sm">
                     <p className="font-bold">{p.name}</p>
-                    <p className="text-pine/65">
+                    <p className="text-pine/75">
                       {p.variants.find((v) => v.id === l.variant)?.label}
                       {l.subscribe && " · Subscribe"}
                     </p>

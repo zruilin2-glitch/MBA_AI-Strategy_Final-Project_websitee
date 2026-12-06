@@ -20,13 +20,13 @@ export function BuyBox({ slug }: { slug: string }) {
   return (
     <div className="mt-8 space-y-6">
       <div>
-        <p className="mb-2 text-sm font-bold text-pine/60">Who can share</p>
+        <p className="mb-2 text-sm font-bold text-pine/75">Who can share</p>
         <CrewChips crew={p.crew} />
       </div>
 
       {p.variants.length > 1 && (
         <fieldset>
-          <legend className="mb-2 text-sm font-bold text-pine/60">Size</legend>
+          <legend className="mb-2 text-sm font-bold text-pine/75">Size</legend>
           <div className="grid grid-cols-2 gap-2">
             {p.variants.map((x) => (
               <label
@@ -46,7 +46,7 @@ export function BuyBox({ slug }: { slug: string }) {
 
       {p.subscribable && (
         <fieldset>
-          <legend className="mb-2 text-sm font-bold text-pine/60">Purchase</legend>
+          <legend className="mb-2 text-sm font-bold text-pine/75">Purchase</legend>
           <div className="space-y-2">
             {[
               { val: false, t: "One-time purchase", d: money(v.price) },
