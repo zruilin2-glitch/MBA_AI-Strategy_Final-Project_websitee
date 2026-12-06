@@ -1,3 +1,4 @@
+import { memberContext } from "@/lib/member";
 import { cleanPicks, MODEL_CHAIN, mockReply, SYSTEM_PROMPT, TOOL, type ChatMsg, type ChatReply } from "@/lib/assistant";
 
 export const maxDuration = 60; // sum of the chain's timeouts is 40s
@@ -6,13 +7,13 @@ const MAX_TURNS = 16;
 
 type Part = { text?: string; thought?: boolean; functionCall?: { name: string; args?: { picks?: unknown; message?: string } } };
 
-async function callGemini(model: string, timeout: number, key: string, messages: ChatMsg[]): Promise<ChatReply> {
+async function callGemini(model: string, timeout: number, key: string, messages: ChatMsg[], system: string): Promise<ChatReply> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     signal: AbortSignal.timeout(timeout),
     headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: system }] },
       // History is sent as plain text only, so no function-call parts (and thought signatures) need replaying.
       contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] })),
       tools: [TOOL],
@@ -32,8 +33,10 @@ async function callGemini(model: string, timeout: number, key: string, messages:
 
 export async function POST(req: Request) {
   let messages: ChatMsg[] = [];
+  let member = false;
   try {
     const body = await req.json();
+    member = body?.member === true;
     messages = (Array.isArray(body?.messages) ? body.messages : [])
       .filter((m: ChatMsg) => (m?.role === "user" || m?.role === "assistant") && typeof m.text === "string" && m.text.trim())
       .slice(-MAX_TURNS)
@@ -45,14 +48,15 @@ export async function POST(req: Request) {
   if (!messages.length) return Response.json({ error: "No message" }, { status: 400 });
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return Response.json(mockReply(messages));
+  if (!key) return Response.json(mockReply(messages, member));
+  const system = member ? SYSTEM_PROMPT + memberContext(new Date().toISOString().slice(0, 10)) : SYSTEM_PROMPT;
 
   for (const [model, timeout] of MODEL_CHAIN) {
     try {
-      return Response.json(await callGemini(model, timeout, key, messages));
+      return Response.json(await callGemini(model, timeout, key, messages, system));
     } catch (e) {
       console.warn("[chat] fallback:", (e as Error).message);
     }
   }
-  return Response.json(mockReply(messages));
+  return Response.json(mockReply(messages, member));
 }

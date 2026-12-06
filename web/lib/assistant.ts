@@ -85,8 +85,14 @@ export function cleanPicks(raw: unknown): Pick[] {
 }
 
 // Used when GEMINI_API_KEY is missing (local dev, previews) or every model fails.
-export function mockReply(messages: ChatMsg[]): ChatReply {
+export function mockReply(messages: ChatMsg[], member = false): ChatReply {
   const all = messages.filter((m) => m.role === "user").map((m) => m.text.toLowerCase()).join(" ");
+  if (member)
+    return {
+      model: "mock",
+      picks: [{ slug: "flavor-c", variant: "family" }],
+      text: "Welcome back, Alex. Your last Flavor C order was a while ago, so Mia and Buddy are probably due for a refill. (Offline demo mode.)",
+    };
   const zh = /[一-鿿]/.test(all);
   const has = (re: RegExp) => re.test(all);
   const dog = has(/dog|puppy|狗/), cat = has(/cat|kitten|貓/), kid = has(/kid|child|son|daughter|baby|小孩|孩子|兒子|女兒/);
