@@ -6,13 +6,13 @@
 
 ## 交接（最新一次：2026-12-07，Rex）
 
-**已完成**：網站已上線 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`，設計系統看 `DESIGN.md`）。PR #2（雛形）、#3（文件）、#4（crew 改 family、刪說明小字、移除「·」、Huddle AI 按鈕動畫）都已 merge 並部署。網站文案規則記在 `docs/decisions.md`。
+**已完成**：網站已上線 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`，設計系統看 `DESIGN.md`）。PR #2（雛形）、#3（文件）、#4（crew 改 family、刪說明小字、移除「·」、Huddle AI 按鈕動畫）、#6（Huddle AI 等待時顯示思考步驟、範例問題全英文、logo 標語改 FAMILY）、#7（購物車 icon、首頁縮短、cart.tsx lint 修好）、#8（03 標題改 Let our AI pick the bag.）都已 merge 並部署。網站文案規則記在 `docs/decisions.md`。
 
 **下一步**：
 1. repo 擁有者授權 Vercel GitHub App（Rex 會傳步驟），之後 Rex 在 Vercel 專案 `huddle-web` 接上 repo、Root Directory 設 `web`。在那之前，`main` 更新後要由 Rex 手動跑 `cd web && vercel deploy --prod`。
 2. 組員補看 PR #2（先 merge 了），有問題開新 PR。
 3. logo 標語已改成「FOR THE WHOLE FAMILY」（`brand/logo/` 全部重出，舊檔已覆蓋），組員手上如果有舊的 crew 版 logo 請刪掉、重新從 repo 拿。待組內決定：包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
-4. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前決定是否把 3.6 Flash 排第一（改 `web/lib/assistant.ts` 的 `MODEL_CHAIN`）。
+4. AI 回覆約 8–17 秒（3.8 Flash 常高負載）。等待時已會顯示思考步驟（前端照時間輪播，不是模型真實進度），但 demo 前仍要決定是否把 3.6 Flash 排第一（改 `web/lib/assistant.ts` 的 `MODEL_CHAIN`）。
 5. Task 3 定案後改 `web/lib/products.ts`；Task 4 包裝出來後換掉 `web/components/Bag.tsx`。
 6. 12/14 demo 結束後撤銷 Gemini API key。
 
