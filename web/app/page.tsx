@@ -101,7 +101,7 @@ export default function Home() {
       <section className="on-green bg-green py-20 text-oat md:py-28" aria-labelledby="ask-h">
         <div className="wrap grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <SectionHead light n="03" title={<span id="ask-h">Tell it who&apos;s home. It picks the bag.</span>} />
+            <SectionHead light n="03" title={<span id="ask-h">Let our AI pick the bag.</span>} />
             <p className="mt-6 max-w-[46ch] text-lg text-oat/85" data-reveal>
               Huddle AI asks about your kids, your dog, your cat, then suggests the flavor everyone can share. One tap puts it in your cart. You stay in charge of checkout.
             </p>
