@@ -4,6 +4,7 @@
 
 | 日期 | 決策 | 理由 | 決定者 |
 | --- | --- | --- | --- |
+| 2026-12-07 | 網站雛形（PR #2）直接 merge 進 `main`，正式網址定為 huddlesnacks.vercel.app（huddle.vercel.app 已被別人使用） | 讓組員可以直接 clone、在正式版上繼續改；組員 review 改成 merge 後再補 | Rex |
 | 2026-12-06 | 網站做成可完整點過的電商 demo（首頁、列表、商品頁、購物車、假結帳、下單完成），AI 導購會推薦並附加入購物車按鈕，由使用者按下才加入 | 台上能現場示範 AI agent 購物，這是老師最在意的點 | Rex |
 | 2026-12-06 | 網站技術：Next.js + Tailwind，程式碼放 `web/`，部署 Vercel；先用 CLI 部署，組員授權 GitHub App 後改為自動部署（PR → preview、`main` → 正式） | Rex 最熟、key 可藏在 server route、測試與正式環境自然分開 | Rex |
 | 2026-12-06 | 網站文案全英文；AI 客服用客人使用的語言回覆 | 市場在美國，但台上可用中文 demo | Rex |

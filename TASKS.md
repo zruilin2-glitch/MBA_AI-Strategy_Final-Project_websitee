@@ -4,15 +4,16 @@
 
 開工前先認領（填上名字），完成後打勾並附上產出連結。
 
-## 交接（最新一次：2026-12-06 深夜，Rex）
+## 交接（最新一次：2026-12-07，Rex）
 
-**已完成**：網站雛形（分支 `rex/website-prototype`，程式在 `web/`，說明看 `web/README.md`）。首頁、商品列表（篩選＋價格排序）、商品頁（尺寸／訂閱）、購物車、假結帳、下單完成頁、右下角 Gemini AI 導購（推薦後附加入購物車按鈕）都能用。技術、語言、部署的決定已寫進 `docs/decisions.md`。
+**已完成**：網站雛形已 merge 進 `main`，正式網址 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`）。首頁、商品列表（篩選＋價格排序）、商品頁（尺寸／訂閱）、購物車、假結帳、下單完成頁、右下角 Gemini AI 導購（推薦後附加入購物車按鈕）都能用。技術、語言、部署的決定已寫進 `docs/decisions.md`。
 
 **下一步**：
-1. repo 擁有者授權 Vercel GitHub App，之後 PR 才會自動產生 preview 網址。
-2. Task 3 產品定案後，只要改 `web/lib/products.ts`（名稱、口味、價格、適合誰），網站和 AI 會一起更新。
-3. Task 4 包裝出來後，換掉 `web/components/Bag.tsx` 的 placeholder。
-4. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前要決定模型順序。
+1. repo 擁有者授權 Vercel GitHub App，之後 PR 才會自動產生 preview 網址；在那之前，正式網址要由 Rex 手動部署。
+2. 組員補看一次 PR #2（已先 merge），有問題就開新 PR 修。
+3. Task 3 產品定案後，只要改 `web/lib/products.ts`（名稱、口味、價格、適合誰），網站和 AI 會一起更新。
+4. Task 4 包裝出來後，換掉 `web/components/Bag.tsx` 的 placeholder。
+5. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前要決定模型順序。
 
 ## 產品組
 
@@ -26,7 +27,7 @@
 | USPTO 商標再查一次 | | 12/7 | ⬜ |
 | 決定網站技術與部署（見 decisions.md） | Rex | 12/7 | ✅ |
 | 網站資訊架構與 wireframe | Rex | 12/8 | ✅ |
-| 網站實作（雛形完成，待換上 Task 3／4 內容） | Rex | 12/11 | 🟡 |
+| 網站實作（雛形已上線 huddlesnacks.vercel.app，待換上 Task 3／4 內容） | Rex | 12/11 | 🟡 |
 | 請 repo 擁有者授權 Vercel GitHub App | zruilin2 | 12/7 | ⬜ |
 | 產品：形式、名稱、口味、配方（Task 3） | | 12/9 | ⬜ |
 | 包裝設計（Task 4） | | 12/10 | ⬜ |
