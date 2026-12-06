@@ -1,4 +1,4 @@
-# HUDDLE · For the whole crew
+# HUDDLE · For the whole family
 
 NTU「人工智慧時代之商業競爭策略」期末專題：用生成式 AI 打造一家 AI 優先的零食公司，**2026/12/14（一）上台發表**。
 

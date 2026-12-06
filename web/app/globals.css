@@ -176,12 +176,19 @@ body {
   animation: typing 900ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
+.think-step {
+  animation: think-in 280ms var(--ease-out);
+}
+@keyframes think-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .pad, .palm, .ring, .bump, .logo-land, .fab.is-launching .fab-logo { animation: none; }
+  .pad, .palm, .ring, .bump, .logo-land, .think-step, .fab.is-launching .fab-logo { animation: none; }
   .typing-dot { animation: typing 1.4s ease infinite; transform: none; }
   .reveal-ready [data-reveal] { transform: none; transition: opacity 300ms ease; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }

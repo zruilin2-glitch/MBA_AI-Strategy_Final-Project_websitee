@@ -11,7 +11,7 @@
 **下一步**：
 1. repo 擁有者授權 Vercel GitHub App（Rex 會傳步驟），之後 Rex 在 Vercel 專案 `huddle-web` 接上 repo、Root Directory 設 `web`。在那之前，`main` 更新後要由 Rex 手動跑 `cd web && vercel deploy --prod`。
 2. 組員補看 PR #2（先 merge 了），有問題開新 PR。
-3. 待組內決定：logo 內建標語「FOR THE WHOLE CREW」要不要改成 family（網站文案已改 family）；包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
+3. logo 標語已改成「FOR THE WHOLE FAMILY」（`brand/logo/` 全部重出，舊檔已覆蓋），組員手上如果有舊的 crew 版 logo 請刪掉、重新從 repo 拿。待組內決定：包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
 4. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前決定是否把 3.6 Flash 排第一（改 `web/lib/assistant.ts` 的 `MODEL_CHAIN`）。
 5. Task 3 定案後改 `web/lib/products.ts`；Task 4 包裝出來後換掉 `web/components/Bag.tsx`。
 6. 12/14 demo 結束後撤銷 Gemini API key。

@@ -4,7 +4,8 @@
 
 | 日期 | 決策 | 理由 | 決定者 |
 | --- | --- | --- | --- |
-| 2026-12-07 | 網站文案把 crew 改成 family（Crew bag → Family bag、Crew Box → Family Box，網址 `/shop/family-box`）；logo 內建的標語「FOR THE WHOLE CREW」暫時不動 | family 比 crew 更有親切感；logo 標語要不要改另外討論 | Rex |
+| 2026-12-07 | logo 標語改成「FOR THE WHOLE FAMILY」，所有含標語的 logo（SVG/PNG）、品牌指南海報、文件裡的標語一起換掉，舊的 crew 版直接覆蓋不保留；Huddle AI 等待時顯示思考步驟（Reading your message... 等），範例問題全改英文 | 跟網站的 family 文案統一；Gemini 回覆要 8–17 秒，乾等太久；網站對外一律英文 | Rex |
+| 2026-12-07 | 網站文案把 crew 改成 family（Crew bag → Family bag、Crew Box → Family Box，網址 `/shop/family-box`）；logo 內建的標語「FOR THE WHOLE CREW」暫時不動（→ 已被 2026-12-07 logo 標語改 family 取代） | family 比 crew 更有親切感；logo 標語要不要改另外討論 | Rex |
 | 2026-12-07 | 網站英文文案規則：不用「·」，改用 / 或 \|；少用冒號、分號，改用 which 子句；刪掉沒有資訊量的說明小字 | 這些是一眼就看得出來的 AI 設計特徵 | Rex |
 | 2026-12-07 | 網站雛形（PR #2）直接 merge 進 `main`，正式網址定為 huddlesnacks.vercel.app（huddle.vercel.app 已被別人使用） | 讓組員可以直接 clone、在正式版上繼續改；組員 review 改成 merge 後再補 | Rex |
 | 2026-12-06 | 網站做成可完整點過的電商 demo（首頁、列表、商品頁、購物車、假結帳、下單完成），AI 導購會推薦並附加入購物車按鈕，由使用者按下才加入 | 台上能現場示範 AI agent 購物，這是老師最在意的點 | Rex |

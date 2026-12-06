@@ -1,6 +1,6 @@
 ---
 name: HUDDLE
-description: For the whole crew. 一包零食，你、小孩、狗、貓一起吃的 demo storefront。
+description: For the whole family. 一包零食，你、小孩、狗、貓一起吃的 demo storefront。
 colors:
   huddle-green: "#2F5D3A"
   pine: "#1E3B27"

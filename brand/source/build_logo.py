@@ -54,13 +54,13 @@ def svg(viewbox, body, bg=None):
 
 def stacked(mark, word, tag):
     w, _ = text_path(DIN, "HUDDLE", 78, 8, 200, 326)
-    t, _ = text_path(AVENIR, "FOR THE WHOLE CREW", 16, 3.2, 200, 358)
+    t, _ = text_path(AVENIR, "FOR THE WHOLE FAMILY", 16, 3.2, 200, 358)
     return symbol(mark) + f'<path d="{w}" fill="{word}"/><path d="{t}" fill="{tag}"/>'
 
 def horizontal(mark, word, tag):
     # symbol (bbox ~85..307 x 68..250) scaled into left block
     w, ww = text_path(DIN, "HUDDLE", 112, 10, 270, 150, "start")
-    t, tw = text_path(AVENIR, "FOR THE WHOLE CREW", 21, 4, 272, 190, "start")
+    t, tw = text_path(AVENIR, "FOR THE WHOLE FAMILY", 21, 4, 272, 190, "start")
     body = f'<g transform="translate(-60 -38) scale(0.95)">{symbol(mark)}</g>'
     body += f'<path d="{w}" fill="{word}"/><path d="{t}" fill="{tag}"/>'
     return body, 270 + max(ww, tw) + 24
