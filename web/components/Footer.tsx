@@ -28,7 +28,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="wrap flex flex-col gap-2 border-t border-oat/15 pb-24 pt-6 text-xs md:pb-20 text-oat/60 md:flex-row md:justify-between">
+      <div className="wrap flex flex-col gap-2 border-t border-oat/15 pb-24 pt-6 text-xs md:pb-28 text-oat/60 md:flex-row md:justify-between">
         <p>© 2026 HUDDLE. A class project concept for NTU &ldquo;AI and Business Competitive Strategy.&rdquo;</p>
         <p>Demo store: products, prices, and orders are not real. Nothing here is veterinary or nutrition advice.</p>
       </div>
