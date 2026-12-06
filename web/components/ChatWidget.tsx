@@ -11,7 +11,15 @@ import { CheckIcon, CloseIcon, SendIcon } from "./icons";
 
 type Msg = ChatMsg & { picks?: Pick[] };
 
-const STARTERS = ["I have a 6-year-old and a golden retriever", "Just me and two cats", "我家有小孩跟一隻柴犬"];
+const STARTERS = ["I have a 6-year-old and a golden retriever", "Just me and two cats", "Two kids and a beagle"];
+// Shown one by one while Gemini works (replies take ~8-17s). The last step holds until the reply lands.
+const THINKING = [
+  "Reading your message...",
+  "Figuring out who's at home...",
+  "Checking ingredients for each member...",
+  "Matching flavors and bag sizes...",
+  "Writing up your picks...",
+];
 const GREETING: Msg = {
   role: "assistant",
   text: "Hey, I'm Huddle AI. Tell me who's at home, kids, dogs or cats, and I'll pick the bag everyone can share.",
@@ -61,6 +69,7 @@ export function ChatWidget() {
   const [msgs, setMsgs] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState(0);
   const [launching, setLaunching] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -72,6 +81,7 @@ export function ChatWidget() {
     const next: Msg[] = [...msgs, { role: "user", text: t }];
     setMsgs(next);
     setInput("");
+    setStep(0);
     setBusy(true);
     try {
       const res = await fetch("/api/chat", {
@@ -104,6 +114,12 @@ export function ChatWidget() {
     window.addEventListener(CHAT_EVENT, on);
     return () => window.removeEventListener(CHAT_EVENT, on);
   }, []);
+
+  useEffect(() => {
+    if (!busy) return;
+    const id = setInterval(() => setStep((s) => Math.min(s + 1, THINKING.length - 1)), 2200);
+    return () => clearInterval(id);
+  }, [busy]);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
@@ -185,10 +201,15 @@ export function ChatWidget() {
             </div>
           ))}
           {busy && (
-            <div className="flex w-16 items-center justify-center gap-1 rounded-3xl rounded-bl-lg bg-white py-3.5" aria-label="Huddle AI is typing">
-              {[0, 1, 2].map((d) => (
-                <span key={d} className="typing-dot h-1.5 w-1.5 rounded-full bg-green" style={{ animationDelay: `${d * 120}ms` }} />
-              ))}
+            <div className="inline-flex items-center gap-2.5 rounded-3xl rounded-bl-lg bg-white px-4 py-2.5" role="status">
+              <span className="flex gap-1" aria-hidden>
+                {[0, 1, 2].map((d) => (
+                  <span key={d} className="typing-dot h-1.5 w-1.5 rounded-full bg-green" style={{ animationDelay: `${d * 120}ms` }} />
+                ))}
+              </span>
+              <span key={step} className="think-step text-[13px] font-bold text-pine/75">
+                {THINKING[step]}
+              </span>
             </div>
           )}
           {msgs.length === 1 && (

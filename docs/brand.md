@@ -6,7 +6,7 @@
 
 ## 名稱
 
-- **HUDDLE**，標語 **For the whole crew**
+- **HUDDLE**，標語 **For the whole family**
 - 概念：球賽中隊員圍成一圈。家人和毛孩為了一包零食圍成一圈
 - 只用英文名，logo 上不放中文
 

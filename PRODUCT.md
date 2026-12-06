@@ -35,7 +35,7 @@ HUDDLE 的電商 demo 網站：首頁 → 商品列表 → 商品頁 → 購物�
 
 ## Brand Commitments
 
-`docs/brand.md`、`brand/tokens.css`、`brand/huddle-brand-guide.png`：HUDDLE / For the whole crew；六色色票（Huddle Green、Pine、Toast、Oat、Sage、Biscuit）；Barlow Condensed（全大寫標題）+ Nunito Sans。個性：像兄弟一樣輕鬆，有運動感，溫暖但不幼稚，講健康但不說教。Logo 不變形、不換色、不重打字。
+`docs/brand.md`、`brand/tokens.css`、`brand/huddle-brand-guide.png`：HUDDLE / For the whole family；六色色票（Huddle Green、Pine、Toast、Oat、Sage、Biscuit）；Barlow Condensed（全大寫標題）+ Nunito Sans。個性：像兄弟一樣輕鬆，有運動感，溫暖但不幼稚，講健康但不說教。Logo 不變形、不換色、不重打字。
 
 ## Evidence on Hand
 
