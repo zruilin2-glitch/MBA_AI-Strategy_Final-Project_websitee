@@ -31,7 +31,7 @@ export function Header() {
     <>
       <div className="bg-pine text-oat">
         <p className="wrap py-2 text-center text-[13px] tracking-wide">
-          Free shipping over $35 <span className="opacity-60">·</span> Subscribe &amp; save 10%{" "}
+          Free shipping over $35 <span className="opacity-60">|</span> Subscribe &amp; save 10%{" "}
           <span className="opacity-60">(demo store, no real orders)</span>
         </p>
       </div>

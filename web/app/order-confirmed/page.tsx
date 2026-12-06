@@ -25,11 +25,11 @@ export default function OrderConfirmed() {
       <svg viewBox="71 34 250 250" className="h-28 w-28" aria-hidden>
         <Symbol fill="var(--color-green)" />
       </svg>
-      <h1 className="display mt-6 text-[clamp(3.25rem,8vw,7rem)] text-green">The crew&apos;s covered.</h1>
+      <h1 className="display mt-6 text-[clamp(3.25rem,8vw,7rem)] text-green">The family&apos;s covered.</h1>
       {order ? (
         <>
           <p className="mt-4 text-lg text-pine/80">
-            Demo order <b className="tabular-nums">{order.id}</b> · {money(order.total)}
+            Demo order <b className="tabular-nums">{order.id}</b> | {money(order.total)}
           </p>
           <ul className="mt-6 flex flex-wrap justify-center gap-2">
             {order.lines.map((l) => (

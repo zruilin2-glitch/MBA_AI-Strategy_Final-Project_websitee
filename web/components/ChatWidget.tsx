@@ -14,7 +14,7 @@ type Msg = ChatMsg & { picks?: Pick[] };
 const STARTERS = ["I have a 6-year-old and a golden retriever", "Just me and two cats", "我家有小孩跟一隻柴犬"];
 const GREETING: Msg = {
   role: "assistant",
-  text: "Hey, I'm Huddle AI. Tell me who's in your crew (kids, dogs, cats) and I'll pick the bag everyone can share.",
+  text: "Hey, I'm Huddle AI. Tell me who's at home, kids, dogs or cats, and I'll pick the bag everyone can share.",
 };
 
 function PickCard({ pick }: { pick: Pick }) {
@@ -31,7 +31,7 @@ function PickCard({ pick }: { pick: Pick }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{p.name}</p>
         <p className="text-xs text-pine/75">
-          {v.label} · {money(v.price)}
+          {v.label} / {money(v.price)}
         </p>
       </div>
       <button
@@ -61,6 +61,7 @@ export function ChatWidget() {
   const [msgs, setMsgs] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [launching, setLaunching] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { setOpen: setCartOpen, count } = useCart();
@@ -118,15 +119,23 @@ export function ChatWidget() {
   return (
     <>
       <button
-        onClick={() => setOpen((o) => !o)}
-        className={`press fixed bottom-5 right-5 z-[45] flex h-14 items-center gap-2.5 rounded-full bg-green pl-3 pr-5 font-bold text-oat shadow-[0_10px_30px_rgb(30_59_39/0.35)] hover:bg-pine md:bottom-8 md:right-8 ${
+        onClick={() => {
+          if (launching) return;
+          // Logo hops and spins while the button lifts, then the panel opens. Reduced motion opens at once.
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setOpen(true);
+          setLaunching(true);
+          setTimeout(() => {
+            setOpen(true);
+            setLaunching(false);
+          }, 320);
+        }}
+        className={`fab fixed bottom-5 right-5 z-[45] flex h-14 items-center gap-2.5 rounded-full bg-green pl-3 pr-5 font-bold text-oat hover:bg-pine md:bottom-8 md:right-8 ${
           open ? "pointer-events-none translate-y-2 opacity-0" : ""
-        }`}
-        style={{ transition: "transform 200ms var(--ease-out), opacity 200ms ease, background-color 200ms ease" }}
+        } ${launching ? "is-launching" : ""}`}
         aria-label="Open Huddle AI chat"
         aria-expanded={open}
       >
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-oat">
+        <span className="fab-logo grid h-9 w-9 place-items-center rounded-full bg-oat">
           <svg viewBox="71 34 250 250" className="h-6 w-6" aria-hidden>
             <Symbol fill="var(--color-green)" />
           </svg>
@@ -144,14 +153,13 @@ export function ChatWidget() {
         style={{ transition: "transform 260ms var(--ease-out), opacity 200ms ease" }}
       >
         <header className="on-green flex items-center gap-3 bg-green px-5 py-4 text-oat">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-oat">
+          <span key={open ? "open" : "closed"} className={`grid h-10 w-10 place-items-center rounded-full bg-oat ${open ? "logo-land" : ""}`}>
             <svg viewBox="71 34 250 250" className="h-7 w-7" aria-hidden>
               <Symbol fill="var(--color-green)" />
             </svg>
           </span>
           <div className="flex-1">
             <p className="display text-2xl leading-none">Huddle AI</p>
-            <p className="text-xs text-oat/75">Picks the bag your whole crew can share</p>
           </div>
           <button onClick={() => setOpen(false)} className="press grid h-9 w-9 place-items-center rounded-full hover:bg-oat/10" aria-label="Close chat">
             <CloseIcon />
@@ -215,7 +223,7 @@ export function ChatWidget() {
                 send(input);
               }
             }}
-            placeholder="Who's in your crew?"
+            placeholder="Who's in your family?"
             className="max-h-28 min-h-11 flex-1 resize-none rounded-2xl bg-white px-4 py-2.5 text-[15px] outline-none ring-1 ring-pine/10 placeholder:text-pine/75 focus:ring-2 focus:ring-green"
           />
           <button

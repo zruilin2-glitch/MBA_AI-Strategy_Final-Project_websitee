@@ -49,7 +49,7 @@ export default function Checkout() {
       >
         <h1 className="display text-[clamp(3rem,6vw,5rem)] text-green">Checkout</h1>
         <p className="mt-3 rounded-2xl bg-biscuit/55 px-4 py-3 text-sm font-bold">
-          Demo only: no payment is collected and nothing ships. Feel free to use made-up details.
+          Demo only, which means no payment is collected and nothing ships. Feel free to use made-up details.
         </p>
         <div className="mt-8 grid grid-cols-2 gap-4">
           {fields.map((f) => (
@@ -66,7 +66,7 @@ export default function Checkout() {
           ))}
         </div>
         <button disabled={busy} className="press mt-8 w-full rounded-full bg-green py-4 font-bold text-oat hover:bg-pine disabled:opacity-60">
-          Place demo order · {money(subtotal + ship)}
+          Place demo order | {money(subtotal + ship)}
         </button>
       </form>
 
@@ -87,7 +87,7 @@ export default function Checkout() {
                     <p className="font-bold">{p.name}</p>
                     <p className="text-pine/75">
                       {p.variants.find((v) => v.id === l.variant)?.label}
-                      {l.subscribe && " · Subscribe"}
+                      {l.subscribe && " / Subscribe"}
                     </p>
                   </div>
                   <p className="font-bold tabular-nums">{money(linePrice(l) * l.qty)}</p>

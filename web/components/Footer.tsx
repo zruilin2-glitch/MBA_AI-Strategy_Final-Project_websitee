@@ -16,7 +16,7 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/shop" className="hover:underline">All snacks</Link></li>
             <li><Link href="/shop/variety-pack" className="hover:underline">Variety Pack</Link></li>
-            <li><Link href="/shop/crew-box" className="hover:underline">Crew Box</Link></li>
+            <li><Link href="/shop/family-box" className="hover:underline">Family Box</Link></li>
           </ul>
         </div>
         <div>
@@ -30,7 +30,7 @@ export function Footer() {
       </div>
       <div className="wrap flex flex-col gap-2 border-t border-oat/15 pb-24 pt-6 text-xs md:pb-28 text-oat/60 md:flex-row md:justify-between">
         <p>© 2026 HUDDLE. A class project concept for NTU &ldquo;AI and Business Competitive Strategy.&rdquo;</p>
-        <p>Demo store: products, prices, and orders are not real. Nothing here is veterinary or nutrition advice.</p>
+        <p>This is a demo store, which means products, prices, and orders are not real. Nothing here is veterinary or nutrition advice.</p>
       </div>
     </footer>
   );

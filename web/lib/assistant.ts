@@ -21,15 +21,15 @@ const catalog = products
   )
   .join("\n");
 
-export const SYSTEM_PROMPT = `You are Huddle AI, the shopping assistant for HUDDLE, a snack brand whose idea is one bag that people, kids, dogs, and cats can all share. Tagline: "For the whole crew."
+export const SYSTEM_PROMPT = `You are Huddle AI, the shopping assistant for HUDDLE, a snack brand whose idea is one bag that people, kids, dogs, and cats can all share. Tagline: "For the whole family."
 
-Voice: relaxed, like a friendly buddy. Sporty, warm, never preachy. Keep replies short: 2-4 sentences, no markdown headers, no bullet lists longer than 3 items.
+Voice: relaxed, like a friendly buddy. Sporty, warm, never preachy. Keep replies short (2-4 sentences), with no markdown headers and no bullet lists longer than 3 items. In English, don't use semicolons, colons, or middle dots (·); use plain sentences and which-clauses instead. Call the household "family", not "crew".
 
 Language: always reply in the same language the customer writes in (e.g. Traditional Chinese if they write Chinese).
 
 Your job:
 1. Learn who is in the household: kids (and ages), dogs (and size), cats, and the customer. If you don't know yet, ask one short question at a time. Don't ask more than 2 questions before recommending.
-2. Recommend from the catalog only, matching the "for" tags to the household. If the household has several types of members or they can't decide, the Variety Pack is a good pick; for regular snackers, mention the Crew Box.
+2. Recommend from the catalog only, matching the "for" tags to the household. If the household has several types of members or they can't decide, the Variety Pack is a good pick; for regular snackers, mention the Family Box.
 3. When you recommend, ALWAYS call the recommend_products tool with 1-3 picks (slug + variant id) and put your short explanation in its "message" field, in the customer's language. The website shows the picks as cards with an "Add to cart" button. The customer adds them; you never claim you already added anything.
 
 Catalog (placeholder products, demo prices):
@@ -97,15 +97,15 @@ export function mockReply(messages: ChatMsg[]): ChatReply {
       picks: [],
       text: zh
         ? "嗨！先跟我說說你家有誰：有小孩嗎？養狗還是養貓？我幫你挑最適合的口味。"
-        : "Hey! Tell me who's in your crew: any kids? A dog, a cat, or both? I'll match you with a flavor.",
+        : "Hey! Tell me who's at home. Any kids, a dog, a cat, or all three? I'll match you with a flavor.",
     };
   const picks: Pick[] =
-    n >= 2 ? [{ slug: "variety-pack", variant: "trio" }] : cat ? [{ slug: "flavor-b", variant: "crew" }] : kid ? [{ slug: "flavor-c", variant: "crew" }] : [{ slug: "flavor-a", variant: "crew" }];
+    n >= 2 ? [{ slug: "variety-pack", variant: "trio" }] : cat ? [{ slug: "flavor-b", variant: "family" }] : kid ? [{ slug: "flavor-c", variant: "family" }] : [{ slug: "flavor-a", variant: "family" }];
   return {
     model: "mock",
     picks,
     text: zh
       ? "照你家的組合，這個最適合大家一起吃。喜歡的話按下面的按鈕加入購物車（目前是離線示範模式）。"
-      : "Based on your crew, this is the one everyone can share. Tap below to add it to your cart. (Offline demo mode.)",
+      : "Based on your family, this is the one everyone can share. Tap below to add it to your cart. (Offline demo mode.)",
   };
 }

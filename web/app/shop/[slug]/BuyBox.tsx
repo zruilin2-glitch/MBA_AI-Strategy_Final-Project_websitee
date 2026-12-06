@@ -50,7 +50,7 @@ export function BuyBox({ slug }: { slug: string }) {
           <div className="space-y-2">
             {[
               { val: false, t: "One-time purchase", d: money(v.price) },
-              { val: true, t: `Subscribe & save ${SUBSCRIBE_DISCOUNT * 100}%`, d: `${money(Math.round(v.price * (1 - SUBSCRIBE_DISCOUNT) * 100) / 100)} · every 4 weeks, skip anytime` },
+              { val: true, t: `Subscribe & save ${SUBSCRIBE_DISCOUNT * 100}%`, d: `${money(Math.round(v.price * (1 - SUBSCRIBE_DISCOUNT) * 100) / 100)} every 4 weeks, which you can skip anytime` },
             ].map((o) => (
               <label
                 key={o.t}
@@ -96,7 +96,7 @@ export function BuyBox({ slug }: { slug: string }) {
             </>
           ) : (
             <>
-              Add to cart · <span className="tabular-nums">{money(unit * qty)}</span>
+              Add to cart | <span className="tabular-nums">{money(unit * qty)}</span>
             </>
           )}
         </button>
@@ -105,7 +105,7 @@ export function BuyBox({ slug }: { slug: string }) {
         onClick={() => openChat(`Is ${p.name} a good fit for my household?`)}
         className="text-sm font-bold text-green underline decoration-2 underline-offset-4 hover:text-pine"
       >
-        Not sure? Ask Huddle AI if it fits your crew
+        Not sure? Ask Huddle AI if it fits your family
       </button>
     </div>
   );
