@@ -29,9 +29,9 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
   const others = products.filter((x) => x.slug !== p.slug).slice(0, 3);
 
   const details = [
-    { t: "Ingredients", d: "Coming soon. The final recipe follows our never-in-the-bag list: no onion, garlic, grapes or raisins, xylitol, chocolate or cocoa, caffeine, macadamia, or alcohol." },
+    { t: "Ingredients", d: "Coming soon. The final recipe follows our never-in-the-bag list, which rules out onion, garlic, grapes or raisins, xylitol, chocolate or cocoa, caffeine, macadamia, or alcohol." },
     { t: "Servings", d: "Coming soon, with separate lines for adults, kids, dogs by weight, and cats. Ask your vet about anything specific to your pet." },
-    { t: "Shipping & returns", d: "Demo store: nothing ships. In the real version, free shipping over $35." },
+    { t: "Shipping & returns", d: "This is a demo store, so nothing ships. In the real version, shipping is free over $35." },
   ];
 
   return (

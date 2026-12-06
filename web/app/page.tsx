@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: "How does Huddle AI choose a flavor?",
-    a: "It asks who lives at your place (kids and their ages, dogs, cats), then matches flavors made for each member. It suggests; you decide what goes in the cart.",
+    a: "It asks who lives at your place (kids and their ages, dogs, cats), then matches flavors made for each member. It suggests, and you decide what goes in the cart.",
   },
   {
     q: "What's in each flavor?",
@@ -45,7 +45,7 @@ export default function Home() {
           <h1 className="display text-[clamp(3.5rem,8vw,7.5rem)] text-green">
             One bag.
             <br />
-            The whole <span className="text-toast">crew.</span>
+            The whole <span className="text-toast">family.</span>
           </h1>
           <p className="mt-6 max-w-[34ch] text-lg text-pine/80 md:text-xl">
             Lightly seasoned snacks you can share with the kids, the dog, and the cat. Not sure which one? Tell our AI who&apos;s home.
@@ -68,7 +68,7 @@ export default function Home() {
 
       {/* The crew */}
       <section className="wrap py-16 md:py-24" aria-labelledby="crew-h">
-        <SectionHead n="01" title={<span id="crew-h">Meet the crew</span>} sub="Four pads, one paw. The logo is your household, gathered around one bag." />
+        <SectionHead n="01" title={<span id="crew-h">Meet the family</span>} />
         <ol className="mt-12 grid border-t-2 border-green sm:grid-cols-2 lg:grid-cols-4">
           {crew.map((c, i) => (
             <li
@@ -91,7 +91,7 @@ export default function Home() {
 
       {/* Lineup */}
       <section className="wrap py-16 md:py-24" aria-labelledby="lineup-h">
-        <SectionHead n="02" title={<span id="lineup-h">The lineup</span>} sub="Three flavors, a variety pack, and a monthly box. Names and recipes land soon." />
+        <SectionHead n="02" title={<span id="lineup-h">The lineup</span>} />
         <div className="mt-12">
           <Lineup />
         </div>
@@ -116,10 +116,10 @@ export default function Home() {
             <div className="space-y-3 rounded-[28px] bg-pine/45 p-5 md:p-7">
               <p className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-lg bg-biscuit px-4 py-2.5 text-pine">I&apos;ve got a 6-year-old and a golden retriever.</p>
               <p className="w-fit max-w-[85%] rounded-3xl rounded-bl-lg bg-oat px-4 py-2.5 text-pine">
-                Nice crew. Flavor C is built for kids and dogs. Grab the crew bag so nobody runs out.
+                Nice family. Flavor C is built for kids and dogs, so grab the family bag and nobody runs out.
               </p>
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-oat p-3 text-pine">
-                <span className="font-bold">Flavor C · Crew bag</span>
+                <span className="font-bold">Flavor C / Family bag</span>
                 <AskButton
                   prompt="I have a 6-year-old and a golden retriever. What should I get?"
                   className="press rounded-full bg-green px-3.5 py-1.5 text-xs font-bold text-oat hover:bg-pine"
@@ -128,14 +128,14 @@ export default function Home() {
                 </AskButton>
               </div>
             </div>
-            <figcaption className="mt-3 text-sm text-oat/65">Example conversation. Try your own crew.</figcaption>
+            <figcaption className="mt-3 text-sm text-oat/65">Example conversation</figcaption>
           </figure>
         </div>
       </section>
 
       {/* Promise */}
       <section id="promise" className="wrap py-20 md:py-28" aria-labelledby="promise-h">
-        <SectionHead n="04" title={<span id="promise-h">Never in the bag</span>} sub="If one of the crew can't have it, none of us gets it. That's the rule every recipe starts from." />
+        <SectionHead n="04" title={<span id="promise-h">Never in the bag</span>} />
         <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2 md:gap-x-10">
           {never.map((w, i) => (
             <li key={w} data-reveal style={{ "--i": i } as React.CSSProperties} className="display text-[clamp(2.25rem,5vw,4.5rem)] text-pine/85 line-through decoration-toast decoration-[5px]">
@@ -144,7 +144,7 @@ export default function Home() {
           ))}
         </ul>
         <p className="mt-12 max-w-[60ch] border-t border-pine/15 pt-8 text-lg text-pine/80" data-reveal>
-          Pets get it plain; humans add the seasoning pack on the side. Serving lines for adults, kids, dogs by weight, and cats arrive with the final recipes.
+          If one of the family can&apos;t have it, none of us gets it. That&apos;s the rule every recipe starts from.
         </p>
       </section>
 
@@ -154,15 +154,15 @@ export default function Home() {
           <div className="lg:col-span-5">
             <SectionHead n="05" title={<span id="sub-h">Subscribe &amp; save</span>} />
             <p className="mt-5 max-w-[40ch] text-lg text-pine/80" data-reveal>
-              Never run out on game day. Save 10% on every flavor, or let the Crew Box mix it for your household.
+              Never run out on game day. Save 10% on every flavor, or let the Family Box mix it for your household.
             </p>
-            <Link href="/shop/crew-box" className="press mt-8 inline-flex items-center gap-2 rounded-full bg-green px-7 py-4 font-bold text-oat hover:bg-pine">
-              See the Crew Box <ArrowIcon width={18} />
+            <Link href="/shop/family-box" className="press mt-8 inline-flex items-center gap-2 rounded-full bg-green px-7 py-4 font-bold text-oat hover:bg-pine">
+              See the Family Box <ArrowIcon width={18} />
             </Link>
           </div>
           <ol className="grid gap-6 sm:grid-cols-3 lg:col-span-7 lg:pt-4">
             {[
-              ["Pick", "Choose flavors, or let Huddle AI choose from your crew."],
+              ["Pick", "Choose flavors, or let Huddle AI choose for your family."],
               ["Set the rhythm", "Every 2, 4, or 6 weeks. Whatever your pantry needs."],
               ["Call audibles", "Swap, skip, or cancel anytime. No phone calls."],
             ].map(([t, d], i) => (
@@ -200,7 +200,7 @@ export default function Home() {
       <section className="wrap pb-24">
         <div className="on-green flex flex-col items-start gap-8 rounded-[32px] bg-pine px-6 py-14 text-oat md:flex-row md:items-end md:justify-between md:px-12 md:py-20">
           <h2 className="display max-w-[12ch] text-[clamp(3rem,7vw,6.5rem)]" data-reveal>
-            Get the crew <span className="text-biscuit">together.</span>
+            Get the family <span className="text-biscuit">together.</span>
           </h2>
           <div className="flex flex-wrap gap-3">
             <Link href="/shop" className="press rounded-full bg-biscuit px-7 py-4 font-bold text-pine hover:bg-oat">

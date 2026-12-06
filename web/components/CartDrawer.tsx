@@ -47,7 +47,7 @@ export function CartDrawer() {
         }`}
       >
         <div className="flex items-center justify-between border-b border-pine/10 px-6 py-5">
-          <h2 className="display text-3xl text-green">Your crew bag</h2>
+          <h2 className="display text-3xl text-green">Your family bag</h2>
           <button onClick={() => setOpen(false)} className="press grid h-10 w-10 place-items-center rounded-full hover:bg-pine/5" aria-label="Close cart">
             <CloseIcon />
           </button>
@@ -94,7 +94,7 @@ export function CartDrawer() {
                   </div>
                   <p className="text-sm text-pine/70">
                     {v?.label}
-                    {l.subscribe && " · Subscribe & save"}
+                    {l.subscribe && " / Subscribe & save"}
                   </p>
                   <div className="mt-auto flex items-center gap-1 pt-2">
                     <button onClick={() => setQty(i, l.qty - 1)} className="press grid h-8 w-8 place-items-center rounded-full border border-pine/20 hover:bg-pine/5" aria-label={`Remove one ${p.name}`}>

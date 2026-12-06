@@ -27,7 +27,7 @@ async function callGemini(model: string, timeout: number, key: string, messages:
   const picks = cleanPicks(call?.functionCall?.args?.picks);
   const reply = text || call?.functionCall?.args?.message?.trim() || "";
   if (!reply && !picks.length) throw new Error(`${model} empty`);
-  return { text: reply || "Here's what I'd grab for your crew:", picks, model };
+  return { text: reply || "Here's what I'd grab for your family.", picks, model };
 }
 
 export async function POST(req: Request) {

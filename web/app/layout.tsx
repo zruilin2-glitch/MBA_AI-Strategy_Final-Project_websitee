@@ -12,8 +12,8 @@ const barlow = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin"],
 const nunito = Nunito_Sans({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "HUDDLE · For the whole crew", template: "%s · HUDDLE" },
-  description: "One bag of lightly seasoned snacks for you, the kids, the dog, and the cat. Demo store.",
+  title: { default: "HUDDLE | One bag for the whole family", template: "%s | HUDDLE" },
+  description: "One bag of lightly seasoned snacks for you, the kids, the dog, and the cat.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
