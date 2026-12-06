@@ -11,7 +11,10 @@ import { CheckIcon, CloseIcon, SendIcon } from "./icons";
 
 type Msg = ChatMsg & { picks?: Pick[] };
 
-const STARTERS = ["I have a 6-year-old and a golden retriever", "Just me and two cats", "Two kids and a beagle"];
+const STARTERS = {
+  guest: ["I have a 6-year-old and a golden retriever", "Just me and two cats", "Two kids and a beagle"],
+  member: ["What should I get this time?", "Something new for Mia and Buddy", "Is a subscription worth it for me?"],
+};
 // Shown one by one while Gemini works (replies take ~8-17s). The last step holds until the reply lands.
 const THINKING = [
   "Reading your message...",
@@ -20,9 +23,15 @@ const THINKING = [
   "Matching flavors and bag sizes...",
   "Writing up your picks...",
 ];
-const GREETING: Msg = {
-  role: "assistant",
-  text: "Hey, I'm Huddle AI. Tell me who's at home, kids, dogs or cats, and I'll pick the bag everyone can share.",
+const GREETING: Record<"guest" | "member", Msg> = {
+  guest: {
+    role: "assistant",
+    text: "Hey, I'm Huddle AI. Tell me who's at home, kids, dogs or cats, and I'll pick the bag everyone can share.",
+  },
+  member: {
+    role: "assistant",
+    text: "Welcome back, Alex. I can see your past orders for you, Mia and Buddy, so just ask what to grab next.",
+  },
 };
 
 function PickCard({ pick }: { pick: Pick }) {
@@ -66,7 +75,8 @@ function PickCard({ pick }: { pick: Pick }) {
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [msgs, setMsgs] = useState<Msg[]>([GREETING]);
+  const [mode, setMode] = useState<"guest" | "member">("guest");
+  const [msgs, setMsgs] = useState<Msg[]>([GREETING.guest]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
@@ -87,7 +97,7 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(1).map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ member: mode === "member", messages: next.slice(1).map(({ role, text }) => ({ role, text })) }),
       });
       if (!res.ok) throw new Error();
       const data = await res.json();
@@ -177,6 +187,22 @@ export function ChatWidget() {
           <div className="flex-1">
             <p className="display text-2xl leading-none">Huddle AI</p>
           </div>
+          <div className="flex rounded-full bg-pine/40 p-0.5 text-xs font-bold" role="group" aria-label="Demo account">
+            {(["guest", "member"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => {
+                  if (m === mode || busy) return;
+                  setMode(m);
+                  setMsgs([GREETING[m]]);
+                }}
+                aria-pressed={mode === m}
+                className={`press rounded-full px-3 py-1.5 capitalize ${mode === m ? "bg-oat text-green" : "text-oat/80 hover:text-oat"}`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
           <button onClick={() => setOpen(false)} className="press grid h-9 w-9 place-items-center rounded-full hover:bg-oat/10" aria-label="Close chat">
             <CloseIcon />
           </button>
@@ -214,7 +240,7 @@ export function ChatWidget() {
           )}
           {msgs.length === 1 && (
             <div className="flex flex-wrap gap-2 pt-1">
-              {STARTERS.map((s) => (
+              {STARTERS[mode].map((s) => (
                 <button key={s} onClick={() => send(s)} className="press rounded-full border border-green/40 px-3 py-1.5 text-left text-[13px] font-bold text-green hover:bg-green hover:text-oat">
                   {s}
                 </button>

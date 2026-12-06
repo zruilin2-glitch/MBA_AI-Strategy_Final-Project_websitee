@@ -6,7 +6,7 @@
 
 ## 交接（最新一次：2026-12-07，Rex）
 
-**已完成**：網站已上線 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`，設計系統看 `DESIGN.md`）。PR #2（雛形）、#3（文件）、#4（crew 改 family、刪說明小字、移除「·」、Huddle AI 按鈕動畫）、#6（Huddle AI 等待時顯示思考步驟、範例問題全英文、logo 標語改 FAMILY）、#7（購物車 icon、首頁縮短、cart.tsx lint 修好）、#8（03 標題改 Let our AI pick the bag.）都已 merge 並部署。網站文案規則記在 `docs/decisions.md`。
+**已完成**：網站已上線 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`，設計系統看 `DESIGN.md`）。PR #2（雛形）、#3（文件）、#4（crew 改 family、刪說明小字、移除「·」、Huddle AI 按鈕動畫）、#6（Huddle AI 等待時顯示思考步驟、範例問題全英文、logo 標語改 FAMILY）、#7（購物車 icon、首頁縮短、cart.tsx lint 修好）、#8（03 標題改短）、#10（Huddle AI 會員模式：可切 Guest / Member，Member 會用假會員 Alex 的購買紀錄推薦；03 標題定為 Let our AI do the picking.）都已 merge 並部署。網站文案規則記在 `docs/decisions.md`。
 
 **下一步**：
 1. repo 擁有者授權 Vercel GitHub App（Rex 會傳步驟），之後 Rex 在 Vercel 專案 `huddle-web` 接上 repo、Root Directory 設 `web`。在那之前，`main` 更新後要由 Rex 手動跑 `cd web && vercel deploy --prod`。
