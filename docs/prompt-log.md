@@ -29,3 +29,11 @@
 - Prompt 重點：Huddle 定案後，請它產出正式圖檔，以及給組員用的色號指南海報；格式參考另一位組員做的「小口時光 Little Bite」品牌色說明圖。
 - 產出：文字轉外框的 logo 全套（直式、反白、橫式、單色、圖示、favicon）；6 色色票並計算 WCAG 對比度；一頁式指南海報（含 AI 生圖提示詞）；網站用的 `tokens.css`。
 - 採用：全部。
+
+### 2026-12-06｜網站｜電商雛形與 AI 導購
+- 工具：Claude（Claude Code）＋ Gemini API（網站內的 AI 客服）
+- 誰：Rex
+- Prompt 重點：參考 Rex 個人網站（版面寬度、動畫曲線）和 hiphotoface.com（編號段落、輪播），並研究 Magic Spoon、Olipop 等 DTC 電商的模組（公告條、訂閱折扣、組合包）。先用 11 個問題釐清需求（網站角色、商品內容、技術、AI 能做什麼、語言、圖片、頁面、價格、部署、動畫），再動手做。
+- 產出：Next.js 電商 demo，內建 Gemini function calling 導購：客人說家裡有誰 → AI 推薦口味 → 一鍵加入購物車。
+- 採用：全部（雛形）。商品與價格為 placeholder，待 Task 3 定案。
+- 備註：簡報可講「AI 幫忙挑、人按最後一步」的 agentic commerce 設計，以及模型 fallback（主模型高負載時自動換備援）。

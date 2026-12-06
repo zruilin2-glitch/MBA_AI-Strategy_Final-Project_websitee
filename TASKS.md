@@ -4,16 +4,15 @@
 
 開工前先認領（填上名字），完成後打勾並附上產出連結。
 
-## 交接（最新一次：2026-12-06，Rex）
+## 交接（最新一次：2026-12-06 深夜，Rex）
 
-**已完成**：品牌定案 HUDDLE；正式 logo 全套（`brand/logo/`）、品牌指南海報（`brand/huddle-brand-guide.png`）、網站用色票與字體（`brand/tokens.css`）；專案文件骨架。
+**已完成**：網站雛形（分支 `rex/website-prototype`，程式在 `web/`，說明看 `web/README.md`）。首頁、商品列表（篩選＋價格排序）、商品頁（尺寸／訂閱）、購物車、假結帳、下單完成頁、右下角 Gemini AI 導購（推薦後附加入購物車按鈕）都能用。技術、語言、部署的決定已寫進 `docs/decisions.md`。
 
-**下一步：開始做網站**。開工前要先定的事（寫進 `docs/decisions.md`）：
-1. 網站技術：純 HTML/CSS、Next.js，還是 Framer／Webflow？工期只到 12/11，選組員最熟的。
-2. 部署平台與環境分離：`main` 對應正式展示網址，PR 用 preview 網址測試（Vercel、Netlify 都有；GitHub Pages 沒有 PR preview）。
-3. 網站語言：傾向全英文，待全組確認。
-
-網站開工時直接引用 `brand/tokens.css`、`brand/logo/huddle-logo-horizontal.svg`（導覽列）和 `brand/logo/favicon.svg`，不要自己挑顏色。產品內容（Task 3）還沒定，頁面可先用 placeholder，但不要捏造成分或營養數據。
+**下一步**：
+1. repo 擁有者授權 Vercel GitHub App，之後 PR 才會自動產生 preview 網址。
+2. Task 3 產品定案後，只要改 `web/lib/products.ts`（名稱、口味、價格、適合誰），網站和 AI 會一起更新。
+3. Task 4 包裝出來後，換掉 `web/components/Bag.tsx` 的 placeholder。
+4. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前要決定模型順序。
 
 ## 產品組
 
@@ -25,9 +24,10 @@
 | Logo 正式版（單色、反白、橫式、favicon、文字轉外框） | Rex | 12/6 | ✅ |
 | 品牌指南海報 + tokens.css | Rex | 12/6 | ✅ |
 | USPTO 商標再查一次 | | 12/7 | ⬜ |
-| 決定網站技術與部署（見 decisions.md） | | 12/7 | ⬜ |
-| 網站資訊架構與 wireframe | | 12/8 | ⬜ |
-| 網站實作 | | 12/11 | ⬜ |
+| 決定網站技術與部署（見 decisions.md） | Rex | 12/7 | ✅ |
+| 網站資訊架構與 wireframe | Rex | 12/8 | ✅ |
+| 網站實作（雛形完成，待換上 Task 3／4 內容） | Rex | 12/11 | 🟡 |
+| 請 repo 擁有者授權 Vercel GitHub App | zruilin2 | 12/7 | ⬜ |
 | 產品：形式、名稱、口味、配方（Task 3） | | 12/9 | ⬜ |
 | 包裝設計（Task 4） | | 12/10 | ⬜ |
 

@@ -1,0 +1,111 @@
+import { CREW_LABEL, products, money, SUBSCRIBE_DISCOUNT } from "./products";
+
+export type ChatMsg = { role: "user" | "assistant"; text: string };
+export type Pick = { slug: string; variant: string };
+export type ChatReply = { text: string; picks: Pick[]; model: string };
+
+// [model, timeout ms]. 3.8 Flash is often overloaded, so it gets a short leash.
+export const MODEL_CHAIN: [string, number][] = [
+  ["gemini-3.8-flash", 8_000],
+  ["gemini-3.6-flash", 12_000],
+  ["gemini-3.5-flash-lite", 10_000],
+  ["gemini-3.1-flash-lite", 10_000],
+];
+
+const catalog = products
+  .map(
+    (p) =>
+      `- slug "${p.slug}" | ${p.name} | for: ${p.crew.map((c) => CREW_LABEL[c]).join(", ")} | ${p.tagline} | variants: ${p.variants
+        .map((v) => `"${v.id}" ${v.label} ${money(v.price)}`)
+        .join("; ")}${p.subscribable ? ` | subscribe & save ${SUBSCRIBE_DISCOUNT * 100}%` : ""}`,
+  )
+  .join("\n");
+
+export const SYSTEM_PROMPT = `You are Huddle AI, the shopping assistant for HUDDLE, a snack brand whose idea is one bag that people, kids, dogs, and cats can all share. Tagline: "For the whole crew."
+
+Voice: relaxed, like a friendly buddy. Sporty, warm, never preachy. Keep replies short: 2-4 sentences, no markdown headers, no bullet lists longer than 3 items.
+
+Language: always reply in the same language the customer writes in (e.g. Traditional Chinese if they write Chinese).
+
+Your job:
+1. Learn who is in the household: kids (and ages), dogs (and size), cats, and the customer. If you don't know yet, ask one short question at a time. Don't ask more than 2 questions before recommending.
+2. Recommend from the catalog only, matching the "for" tags to the household. If the household has several types of members or they can't decide, the Variety Pack is a good pick; for regular snackers, mention the Crew Box.
+3. When you recommend, ALWAYS call the recommend_products tool with 1-3 picks (slug + variant id) and put your short explanation in its "message" field, in the customer's language. The website shows the picks as cards with an "Add to cart" button. The customer adds them; you never claim you already added anything.
+
+Catalog (placeholder products, demo prices):
+${catalog}
+
+Hard rules:
+- The products are placeholders; recipes and ingredient lists are "coming soon". Never invent ingredients, calories, nutrition values, reviews, or certifications.
+- Never give feeding amounts, portion sizes, nutrition, allergy, or medical advice for pets or children. Say a vet or pediatrician should answer that, then continue helping with the choice.
+- HUDDLE never uses onion, garlic, grapes/raisins, xylitol, chocolate/cocoa, caffeine, macadamia nuts, or alcohol. You may say this if asked.
+- This is a demo store: no real orders or payments. Shipping is free over $35.
+- Stay on topic (HUDDLE snacks and shopping). Politely decline anything else.`;
+
+export const TOOL = {
+  functionDeclarations: [
+    {
+      name: "recommend_products",
+      description: "Show 1-3 recommended products as cards with an Add to cart button.",
+      parameters: {
+        type: "object",
+        properties: {
+          message: {
+            type: "string",
+            description: "Your short reply to the customer explaining the picks, in the customer's language.",
+          },
+          picks: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                slug: { type: "string", enum: products.map((p) => p.slug) },
+                variant: { type: "string", description: "variant id from the catalog" },
+              },
+              required: ["slug", "variant"],
+            },
+          },
+        },
+        required: ["message", "picks"],
+      },
+    },
+  ],
+};
+
+export function cleanPicks(raw: unknown): Pick[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Pick[] = [];
+  for (const r of raw) {
+    const p = products.find((x) => x.slug === r?.slug);
+    if (!p) continue;
+    const v = p.variants.find((x) => x.id === r?.variant) ?? p.variants[0];
+    if (!out.some((o) => o.slug === p.slug)) out.push({ slug: p.slug, variant: v.id });
+  }
+  return out.slice(0, 3);
+}
+
+// Used when GEMINI_API_KEY is missing (local dev, previews) or every model fails.
+export function mockReply(messages: ChatMsg[]): ChatReply {
+  const all = messages.filter((m) => m.role === "user").map((m) => m.text.toLowerCase()).join(" ");
+  const zh = /[一-鿿]/.test(all);
+  const has = (re: RegExp) => re.test(all);
+  const dog = has(/dog|puppy|狗/), cat = has(/cat|kitten|貓/), kid = has(/kid|child|son|daughter|baby|小孩|孩子|兒子|女兒/);
+  const n = [dog, cat, kid].filter(Boolean).length;
+  if (n === 0)
+    return {
+      model: "mock",
+      picks: [],
+      text: zh
+        ? "嗨！先跟我說說你家有誰：有小孩嗎？養狗還是養貓？我幫你挑最適合的口味。"
+        : "Hey! Tell me who's in your crew: any kids? A dog, a cat, or both? I'll match you with a flavor.",
+    };
+  const picks: Pick[] =
+    n >= 2 ? [{ slug: "variety-pack", variant: "trio" }] : cat ? [{ slug: "flavor-b", variant: "crew" }] : kid ? [{ slug: "flavor-c", variant: "crew" }] : [{ slug: "flavor-a", variant: "crew" }];
+  return {
+    model: "mock",
+    picks,
+    text: zh
+      ? "照你家的組合，這個最適合大家一起吃。喜歡的話按下面的按鈕加入購物車（目前是離線示範模式）。"
+      : "Based on your crew, this is the one everyone can share. Tap below to add it to your cart. (Offline demo mode.)",
+  };
+}

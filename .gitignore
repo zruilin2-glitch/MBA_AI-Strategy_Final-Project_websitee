@@ -2,3 +2,7 @@
 .env
 .env.*
 node_modules/
+
+# impeccable 審查截圖（本機用）
+.impeccable/review/
+.impeccable/build/
