@@ -1,7 +1,7 @@
 import { memberContext } from "@/lib/member";
 import { cleanPicks, MODEL_CHAIN, mockReply, SYSTEM_PROMPT, TOOL, type ChatMsg, type ChatReply } from "@/lib/assistant";
 
-export const maxDuration = 60; // sum of the chain's timeouts is 40s
+export const maxDuration = 30; // sum of the chain's timeouts is 20s
 
 const MAX_TURNS = 16;
 
