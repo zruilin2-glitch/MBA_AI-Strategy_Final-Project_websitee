@@ -11,7 +11,7 @@ const crew = [
   { who: "cat" as const, pos: "Wildcard", title: "The cat", line: "Cats eat meat, so the lineup includes a protein-forward pick, not just crumbs from yours." },
 ];
 
-const never = ["Onion", "Garlic", "Grapes & raisins", "Xylitol", "Chocolate & cocoa", "Caffeine", "Macadamia", "Alcohol"];
+const never = ["Onion", "Garlic", "Grapes & raisins", "Xylitol", "Chocolate & cocoa", "Caffeine", "Macadamia"];
 
 const faqs = [
   {
@@ -136,14 +136,14 @@ export default function Home() {
       {/* Promise */}
       <section id="promise" className="wrap py-20 md:py-28" aria-labelledby="promise-h">
         <SectionHead n="04" title={<span id="promise-h">Never in the bag</span>} />
-        <ul className="mt-12 flex flex-wrap gap-x-6 gap-y-2 md:gap-x-10">
+        <ul className="mt-12 flex flex-wrap gap-x-5 gap-y-2 md:gap-x-10">
           {never.map((w, i) => (
-            <li key={w} data-reveal style={{ "--i": i } as React.CSSProperties} className="display text-[clamp(2.25rem,5vw,4.5rem)] text-pine/85 line-through decoration-toast decoration-[5px]">
+            <li key={w} data-reveal style={{ "--i": i } as React.CSSProperties} className="display text-[clamp(2rem,5vw,4.5rem)] text-pine/85 line-through decoration-toast decoration-[5px]">
               {w}
             </li>
           ))}
         </ul>
-        <p className="mt-12 max-w-[60ch] border-t border-pine/15 pt-8 text-lg text-pine/80" data-reveal>
+        <p className="mt-12 text-pretty border-t border-pine/15 pt-8 text-lg text-pine/80" data-reveal>
           If one of the family can&apos;t have it, none of us gets it. That&apos;s the rule every recipe starts from.
         </p>
       </section>
@@ -198,8 +198,8 @@ export default function Home() {
 
       {/* Close */}
       <section className="wrap pb-24">
-        <div className="on-green flex flex-col items-start gap-8 rounded-[32px] bg-pine px-6 py-14 text-oat md:flex-row md:items-end md:justify-between md:px-12 md:py-20">
-          <h2 className="display max-w-[12ch] text-[clamp(3rem,7vw,6.5rem)]" data-reveal>
+        <div className="on-green flex flex-col items-start gap-8 rounded-[32px] bg-pine px-6 py-12 text-oat md:px-12 md:py-16 xl:flex-row xl:items-center xl:justify-between">
+          <h2 className="display text-[clamp(3rem,7vw,4.5rem)] xl:text-[min(5.5vw,5.5rem)]" data-reveal>
             Get the family <span className="text-biscuit">together.</span>
           </h2>
           <div className="flex flex-wrap gap-3">

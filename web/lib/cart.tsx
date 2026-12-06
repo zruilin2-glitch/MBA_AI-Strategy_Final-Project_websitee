@@ -36,8 +36,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once
       // Drop lines whose product or variant no longer exists (e.g. after a catalog rename).
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once
       if (raw) setLines((JSON.parse(raw) as CartLine[]).filter((l) => getProduct(l.slug)?.variants.some((v) => v.id === l.variant)));
     } catch {}
     setLoaded(true);
