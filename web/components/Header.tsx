@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { BagIcon } from "./icons";
+import { CartIcon } from "./icons";
 import { openChat } from "./chat-bus";
 
 const links = [
@@ -70,7 +70,7 @@ export function Header() {
               className="press relative flex h-11 items-center gap-2 rounded-full bg-green pl-4 pr-3 text-sm font-bold text-oat hover:bg-pine"
               aria-label={`Open cart, ${count} items`}
             >
-              <BagIcon />
+              <CartIcon />
               <span className="hidden sm:inline">Cart</span>
               <span
                 key={bumpKey}
