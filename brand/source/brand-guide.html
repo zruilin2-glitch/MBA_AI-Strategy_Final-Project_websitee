@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito+Sans:wght@400;700&display=block" rel="stylesheet">
+<style>
+  :root{--green:#2F5D3A;--pine:#1E3B27;--toast:#9A6E42;--oat:#F4EFE3;--sage:#A8BC9C;--biscuit:#E3C79A;--card:#FFFDF8;--soft:#F8F3E9;--line:#E9E0CF}
+  *{box-sizing:border-box;margin:0}
+  body{width:1200px;background:var(--oat);font-family:"PingFang TC",sans-serif;color:var(--pine);padding:60px 60px 48px}
+  h1{font-size:46px;font-weight:600;color:var(--green);letter-spacing:.5px}
+  h1 .en{font-family:"Barlow Condensed";font-weight:700;letter-spacing:3px}
+  .sub{margin-top:14px;font-size:20px;line-height:1.7;color:#5f5a4c}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:34px 36px;margin-top:28px}
+  h2{font-size:28px;font-weight:600;color:var(--green);margin-bottom:20px}
+  h2 small{font-size:16px;font-weight:400;color:#8a8270;margin-left:10px}
+  .hero{display:flex;gap:36px;align-items:center}
+  .hero .logo{width:380px;height:380px;flex:none;background:var(--oat);border-radius:20px;display:flex;align-items:center;justify-content:center}
+  .hero .logo img{width:300px}
+  .hero h3{font-size:34px;font-weight:600;color:var(--green)}
+  .hero p{margin-top:12px;font-size:19px;line-height:1.75}
+  .grid{display:grid;gap:16px}
+  .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g6{grid-template-columns:repeat(6,1fr)} .g2{grid-template-columns:1fr 1fr}
+  .tile{background:var(--soft);border-radius:18px;padding:20px 22px}
+  .tile b{display:block;font-size:20px;color:var(--pine);margin-bottom:8px}
+  .tile p,.tile li{font-size:17px;line-height:1.7;color:#4a4a3c}
+  .sw .chip{height:96px;border-radius:16px;border:1px solid rgba(0,0,0,.08)}
+  .sw b{margin-top:12px;font-size:16px;display:block;white-space:nowrap}
+  .sw .hex{font-family:Menlo,monospace;font-size:15px;color:#5f5a4c}
+  .sw p{margin-top:6px;font-size:14.5px;line-height:1.55;color:#6b6656}
+  .ratio{display:flex;height:22px;border-radius:11px;overflow:hidden;margin-top:22px}
+  .ratio-l{display:flex;justify-content:space-between;font-size:14.5px;color:#6b6656;margin-top:8px}
+  .ver{border-radius:18px;height:170px;display:flex;align-items:center;justify-content:center}
+  .ver img{max-height:130px;max-width:86%}
+  .cap{margin-top:10px;font-size:15.5px;line-height:1.5}
+  .cap code{font-family:Menlo,monospace;font-size:13px;color:#6b6656}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+  .type .big{font-family:"Barlow Condensed";font-weight:700;font-size:58px;letter-spacing:3px;color:var(--green);line-height:1}
+  .type .body{font-family:"Nunito Sans";font-size:20px;line-height:1.5}
+  .type .zh{font-size:20px}
+  ul{padding-left:20px}
+  .do b{color:var(--green)} .dont b{color:#A0522D}
+  .prompt{background:var(--pine);color:var(--oat);border-radius:18px;padding:24px 26px;font-family:Menlo,monospace;font-size:15px;line-height:1.75;white-space:pre-wrap}
+  .foot{margin-top:26px;font-size:15.5px;line-height:1.8;color:#7a7462}
+</style></head><body>
+
+<h1><span class="en">HUDDLE</span>｜品牌視覺指南</h1>
+<p class="sub">健康、輕調味的零食，人、小孩、狗、貓都能一起吃。目標客群是美國 20–40 歲、家裡有毛孩或小孩的男性<br>做包裝、網站、社群圖、簡報之前先看這張，顏色請直接用色碼</p>
+
+<div class="card hero">
+  <div class="logo"><img src="../logo/huddle-logo-primary.svg"></div>
+  <div>
+    <h3>Huddle · For the whole crew</h3>
+    <p>Huddle 是球賽暫停時，隊員圍成一圈的那個動作。我們的零食就是讓全家人、毛孩圍成一圈的理由：一包零食，大家都能吃，不用分人的、狗的、貓的。</p>
+    <p>個性：像兄弟一樣輕鬆，有運動感，溫暖但不幼稚，講健康但不說教。</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Logo 怎麼讀<small>掌印的每個部位，都是家裡的一員</small></h2>
+  <div class="grid g4">
+    <div class="tile"><b><span class="dot" style="background:var(--green)"></span>垂耳指墊</b><p>狗</p></div>
+    <div class="tile"><b><span class="dot" style="background:var(--green)"></span>最大的指墊</b><p>大人（你）</p></div>
+    <div class="tile"><b><span class="dot" style="background:var(--green)"></span>小指墊</b><p>小孩</p></div>
+    <div class="tile"><b><span class="dot" style="background:var(--green)"></span>尖耳指墊</b><p>貓</p></div>
+  </div>
+  <p style="margin-top:16px;font-size:17px;color:#4a4a3c">四顆指墊圍著掌心，掌心就是那包大家共享的零食。合起來，全家就是一個掌印。</p>
+</div>
+
+<div class="card sw">
+  <h2>色彩<small>對比度依 WCAG 計算</small></h2>
+  <div class="grid g6">
+    <div><div class="chip" style="background:#2F5D3A"></div><b>Huddle Green 球場綠</b><div class="hex">#2F5D3A</div><p>主色：logo、標題、按鈕</p></div>
+    <div><div class="chip" style="background:#1E3B27"></div><b>Pine 深松綠</b><div class="hex">#1E3B27</div><p>內文字、深色背景</p></div>
+    <div><div class="chip" style="background:#9A6E42"></div><b>Toast 烤餅棕</b><div class="hex">#9A6E42</div><p>副色：標語、重點。放在燕麥白上只能用於 24px 以上的大字</p></div>
+    <div><div class="chip" style="background:#F4EFE3"></div><b>Oat 燕麥白</b><div class="hex">#F4EFE3</div><p>主背景，取代純白</p></div>
+    <div><div class="chip" style="background:#A8BC9C"></div><b>Sage 鼠尾草</b><div class="hex">#A8BC9C</div><p>輔助：插圖、標籤底色</p></div>
+    <div><div class="chip" style="background:#E3C79A"></div><b>Biscuit 餅乾黃</b><div class="hex">#E3C79A</div><p>輔助：綠底上的強調、包裝點綴</p></div>
+  </div>
+  <div class="ratio"><div style="flex:60;background:#F4EFE3;border:1px solid var(--line)"></div><div style="flex:25;background:#2F5D3A"></div><div style="flex:10;background:#9A6E42"></div><div style="flex:5;background:#E3C79A"></div></div>
+  <div class="ratio-l"><span style="flex:60">60% 燕麥白（背景）</span><span style="flex:25">25% 球場綠</span><span style="flex:10">10% 烤餅棕</span><span style="flex:5;white-space:nowrap;text-align:right">5% 輔助</span></div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="tile"><b>✓ 球場綠字 × 燕麥白底</b><p>對比 6.7，什麼大小的字都可以用</p></div>
+    <div class="tile"><b>✓ 燕麥白字 × 球場綠底</b><p>對比 6.7，按鈕、深色區塊</p></div>
+    <div class="tile"><b>✓ 深松綠字 × 鼠尾草／餅乾黃底</b><p>對比 6.1／7.5，標籤、徽章</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Logo 版本<small>檔案都在 brand/logo/，PNG 為透明背景</small></h2>
+  <div class="grid g4">
+    <div><div class="ver" style="background:var(--oat)"><img src="../logo/huddle-logo-primary.svg"></div><p class="cap"><b>主要版</b>：預設使用<br><code>huddle-logo-primary</code></p></div>
+    <div><div class="ver" style="background:var(--green)"><img src="../logo/huddle-logo-reversed.svg"></div><p class="cap"><b>反白版</b>：深色或綠色背景<br><code>huddle-logo-reversed</code></p></div>
+    <div><div class="ver" style="background:var(--oat)"><img src="../logo/huddle-logo-horizontal.svg" style="max-width:92%"></div><p class="cap"><b>橫式版</b>：網站導覽列、簡報頁首<br><code>huddle-logo-horizontal</code></p></div>
+    <div><div class="ver" style="background:var(--oat)"><img src="../logo/icon-512.png" style="max-height:110px"></div><p class="cap"><b>圖示</b>：favicon、社群頭貼<br><code>favicon / icon-512</code></p></div>
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="tile do"><b>✓ 這樣用</b><ul><li>四周至少留一顆指墊寬的空白</li><li>最小尺寸：主要版寬 120px、圖示 24px</li><li>背景雜亂的照片上，改用反白版加綠色底塊</li><li>單色印刷用 <code>mono-black</code></li></ul></div>
+    <div class="tile dont"><b>✗ 不要這樣</b><ul><li>拉長、壓扁、旋轉</li><li>換成色票以外的顏色，或加漸層、陰影、外框</li><li>自己重打「HUDDLE」字樣，請一律用原始檔</li><li>把指墊拆開或重新排列</li></ul></div>
+  </div>
+</div>
+
+<div class="card type">
+  <h2>字體<small>都是 Google Fonts 的免費字體，Canva、Figma 可以直接選</small></h2>
+  <div class="grid g3">
+    <div class="tile"><div class="big">GAME DAY SNACKS</div><p style="margin-top:12px"><b style="display:inline;font-size:17px">標題｜Barlow Condensed Bold</b><br>全大寫，字距稍微拉開，跟 logo 同一個家族的感覺</p></div>
+    <div class="tile"><div class="body">One bag. Every member of the crew.</div><p style="margin-top:12px"><b style="display:inline;font-size:17px">內文｜Nunito Sans</b><br>圓潤友善，網站和包裝說明文字用</p></div>
+    <div class="tile"><div class="zh">全家一起吃的健康零食</div><p style="margin-top:12px"><b style="display:inline;font-size:17px">中文｜Noto Sans TC</b><br>只用在內部簡報；對外文案一律英文</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>丟給 AI 生圖時這樣寫<small>整段複製，再在後面加上你要的東西</small></h2>
+  <div class="prompt">Brand: HUDDLE — healthy, lightly seasoned snacks that people, kids, dogs and cats can share. Tagline: "For the whole crew."
+Audience: US men aged 20–40 who live with a dog, a cat, or kids.
+Style: warm, flat, minimal vector illustration; rounded shapes; no gradients, no 3D; generous whitespace; game-day / team-huddle energy, cozy and friendly, not childish.
+Colors (use only these): Huddle Green #2F5D3A, Pine #1E3B27, Toast #9A6E42, Oat #F4EFE3, Sage #A8BC9C, Biscuit #E3C79A. Oat is the main background.
+Typography: bold condensed all-caps sans-serif headlines, friendly rounded sans-serif body.
+Do NOT draw the logo or any brand text. Leave clean empty space for the official logo file.</div>
+  <p style="margin-top:14px;font-size:16px;color:#6b6656">最後一句很重要：AI 生圖很常把字拼錯，所以請它留白，再把正式的 logo 檔貼上去。</p>
+</div>
+
+<p class="foot">★ Logo 原始檔：<code>brand/logo/</code>（SVG 給網站用，PNG 給簡報、Canva 用），文字都已轉成外框，任何電腦開都不會跑版。<br>★ 網站可以直接引用 <code>brand/tokens.css</code> 的色碼變數。有新的顏色或用法需求，先在群組討論，不要自己加色。</p>
+</body></html>

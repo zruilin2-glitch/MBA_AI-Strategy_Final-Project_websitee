@@ -1,0 +1,14 @@
+/* HUDDLE brand tokens — source of truth: docs/brand.md */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap");
+
+:root {
+  --huddle-green: #2F5D3A;   /* primary: logo, headings, buttons */
+  --huddle-pine: #1E3B27;    /* body text, dark sections */
+  --huddle-toast: #9A6E42;   /* accent; on oat only for text >= 24px */
+  --huddle-oat: #F4EFE3;     /* main background */
+  --huddle-sage: #A8BC9C;    /* illustration, tag backgrounds */
+  --huddle-biscuit: #E3C79A; /* highlight on green, packaging details */
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Nunito Sans", system-ui, sans-serif;
+}
