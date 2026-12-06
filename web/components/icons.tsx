@@ -65,26 +65,26 @@ export const NoIcon = (p: P) => (
   </svg>
 );
 
-/* The four pads from the logo, used as crew glyphs. Filled, logo geometry. */
+/* Full logo paw (exact brand/logo/huddle-symbol.svg geometry) with one member's pad highlighted. */
 export function CrewGlyph({ who, className }: { who: "you" | "kid" | "dog" | "cat"; className?: string }) {
+  const on = "var(--color-green)";
+  const off = "rgb(168 188 156 / 0.45)"; // sage at 45%
+  const c = (w: typeof who) => (w === who ? on : off);
   return (
-    <svg viewBox="0 0 60 60" className={className} aria-hidden fill="currentColor">
-      {who === "you" && <circle cx="30" cy="32" r="22" />}
-      {who === "kid" && <circle cx="30" cy="36" r="14" />}
-      {who === "dog" && (
-        <>
-          <circle cx="30" cy="34" r="17" />
-          <ellipse cx="12" cy="38" rx="6.5" ry="13" transform="rotate(18 12 38)" />
-          <ellipse cx="48" cy="38" rx="6.5" ry="13" transform="rotate(-18 48 38)" />
-        </>
-      )}
-      {who === "cat" && (
-        <>
-          <circle cx="30" cy="36" r="17" />
-          <path d="M14 30 L15.5 9 L29 21 Z" />
-          <path d="M31 21 L44.5 9 L46 30 Z" />
-        </>
-      )}
+    <svg viewBox="71 34 250 250" className={className} aria-hidden>
+      <path fill={off} d="M200 150 C242 150 272 190 272 218 C272 244 246 250 200 250 C154 250 128 244 128 218 C128 190 158 150 200 150 Z" />
+      <g fill={c("dog")}>
+        <circle cx="116" cy="146" r="24" />
+        <ellipse cx="94" cy="152" rx="9" ry="18" transform="rotate(18 94 152)" />
+        <ellipse cx="138" cy="152" rx="9" ry="18" transform="rotate(-18 138 152)" />
+      </g>
+      <circle fill={c("you")} cx="166" cy="96" r="28" />
+      <circle fill={c("kid")} cx="232" cy="104" r="20" />
+      <g fill={c("cat")}>
+        <circle cx="284" cy="148" r="23" />
+        <path d="M264 140 L266 112 L284 128 Z" />
+        <path d="M284 128 L302 112 L304 140 Z" />
+      </g>
     </svg>
   );
 }

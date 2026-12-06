@@ -47,8 +47,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
           <span className="sr-only">Packaging is a placeholder until final design.</span>
         </div>
         <div className="lg:col-span-5">
-          <p className="display text-2xl text-toast">No. {p.number}</p>
-          <h1 className="display mt-1 text-[clamp(3.25rem,6vw,5.5rem)] text-green">{p.name}</h1>
+          <h1 className="displaytext-[clamp(3.25rem,6vw,5.5rem)] text-green">{p.name}</h1>
           <p className="mt-3 text-xl font-bold">{p.tagline}</p>
           <p className="mt-3 max-w-[52ch] text-pine/80">{p.description}</p>
           <BuyBox slug={p.slug} />

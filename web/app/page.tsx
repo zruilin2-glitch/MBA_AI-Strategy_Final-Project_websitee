@@ -42,7 +42,7 @@ export default function Home() {
       {/* Hero */}
       <section className="wrap grid items-center gap-8 pb-16 pt-8 md:pt-12 lg:grid-cols-12 lg:gap-10 lg:pb-24">
         <div className="lg:col-span-6">
-          <h1 className="display text-[clamp(3.5rem,8.4vw,8rem)] text-green">
+          <h1 className="display text-[clamp(3.5rem,8vw,7.5rem)] text-green">
             One bag.
             <br />
             The whole <span className="text-toast">crew.</span>
@@ -79,9 +79,10 @@ export default function Home() {
             >
               <CrewGlyph who={c.who} className="h-16 w-16 shrink-0 text-green lg:h-24 lg:w-24" />
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-toast">{c.pos}</p>
-                <h3 className="display mt-1 text-4xl text-green">{c.title}</h3>
-                <p className="mt-2 max-w-[32ch] text-pine/80">{c.line}</p>
+                <h3 className="display text-4xl text-green">{c.title}</h3>
+                <p className="mt-2 max-w-[32ch] text-pine/80">
+                  <b className="text-pine">The {c.pos.toLowerCase()}.</b> {c.line}
+                </p>
               </div>
             </li>
           ))}
@@ -119,7 +120,12 @@ export default function Home() {
               </p>
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-oat p-3 text-pine">
                 <span className="font-bold">Flavor C · Crew bag</span>
-                <span className="rounded-full bg-green px-3.5 py-1.5 text-xs font-bold text-oat">Add to cart</span>
+                <AskButton
+                  prompt="I have a 6-year-old and a golden retriever. What should I get?"
+                  className="press rounded-full bg-green px-3.5 py-1.5 text-xs font-bold text-oat hover:bg-pine"
+                >
+                  Try in chat
+                </AskButton>
               </div>
             </div>
             <figcaption className="mt-3 text-sm text-oat/65">Example conversation. Try your own crew.</figcaption>
@@ -137,18 +143,9 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <div className="mt-14 grid gap-8 border-t border-pine/15 pt-8 md:grid-cols-3">
-          {[
-            ["Human-grade ingredients", "If it goes in the bag, it's something you'd eat yourself."],
-            ["Seasoning on the side", "Pets get it plain. Humans add the flavor pack."],
-            ["Servings for everyone", "Separate serving lines for adults, kids, dogs by weight, and cats. Coming with the final recipes."],
-          ].map(([t, d], i) => (
-            <div key={t} data-reveal style={{ "--i": i } as React.CSSProperties}>
-              <h3 className="display text-3xl text-green">{t}</h3>
-              <p className="mt-2 max-w-[36ch] text-pine/80">{d}</p>
-            </div>
-          ))}
-        </div>
+        <p className="mt-12 max-w-[60ch] border-t border-pine/15 pt-8 text-lg text-pine/80" data-reveal>
+          Pets get it plain; humans add the seasoning pack on the side. Serving lines for adults, kids, dogs by weight, and cats arrive with the final recipes.
+        </p>
       </section>
 
       {/* Subscribe */}

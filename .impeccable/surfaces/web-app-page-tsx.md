@@ -19,7 +19,7 @@ STORY: The visitor gets "one bag for you, the kid, the dog, the cat," believes i
 
 FIRST VIEWPORT: A 12-col split. On the left, the display headline "ONE BAG. THE WHOLE CREW." at clamp(3.5rem, 8vw, 7.5rem), a short line, and a primary pill "Shop the lineup" with a secondary "Ask Huddle AI". On the right, a green field where four pads (dog, you, kid, cat) fly in from the corners and huddle around the bag-palm. A thin announcement bar sits above the nav.
 
-FORM: Editorial sport/playbook storefront. Rank 1 of user-pinned options (Q11 option A). Seed key: none (user-pinned, concept-seed not run).
+FORM: Editorial sport/playbook storefront. Rank 1 of user-pinned options. Seed key: none. The roll was skipped because the user pinned the direction in the 2026-12-06 interview. Q11 offered "A. 編輯感版面 + 克制動畫 + 1–2 個招牌時刻", and the user answered verbatim: "A 克制動畫＋招牌時刻". The user also asked verbatim for hiphotoface-style numbered sections, which is why the section numbers stay.
 
 Signature interactions: (1) the hero pads converge into the paw. (2) Add-to-cart morph plus a cart-count bump. Motion grammar: ease-out cubic-bezier(0.22,1,0.36,1), 160–320ms UI, 700–900ms for the hero only, reduced-motion respected.
 
