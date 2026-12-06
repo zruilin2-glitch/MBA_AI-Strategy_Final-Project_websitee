@@ -4,10 +4,8 @@ export type ChatMsg = { role: "user" | "assistant"; text: string };
 export type Pick = { slug: string; variant: string };
 export type ChatReply = { text: string; picks: Pick[]; model: string };
 
-// [model, timeout ms]. 3.8 Flash is often overloaded, so it gets a short leash.
+// [model, timeout ms]. Flash Lite only: picking from 5 products doesn't need a bigger model, and replies come back much faster.
 export const MODEL_CHAIN: [string, number][] = [
-  ["gemini-3.8-flash", 8_000],
-  ["gemini-3.6-flash", 12_000],
   ["gemini-3.5-flash-lite", 10_000],
   ["gemini-3.1-flash-lite", 10_000],
 ];

@@ -33,8 +33,8 @@ GEMINI_API_KEY=你的 key
 
 - 前端 `components/ChatWidget.tsx` 把對話送到 `app/api/chat/route.ts`，key 只存在 server 端。
 - Gemini 用 function calling（`recommend_products`）回傳推薦商品，前端顯示成卡片並附上「Add to cart」，**使用者按了才加入購物車**。
-- Fallback 順序：`gemini-3.8-flash`（8 秒逾時）→ `3.6-flash`（12 秒）→ `3.5-flash-lite` → `3.1-flash-lite`，全部失敗則改用離線回覆。
-- 2026-12-06 實測：3.8 Flash 常回 503（高負載）或逾時，實際多由 3.6 Flash 回答，一次對話約 8–17 秒。
+- Fallback 順序：`gemini-3.5-flash-lite`（10 秒逾時）→ `3.1-flash-lite`（10 秒），全部失敗則改用離線回覆。
+- 2026-12-07 實測：只用 Flash Lite 後一次對話約 0.6–1.9 秒（之前用 3.8 / 3.6 Flash 要 8–17 秒，且 3.8 常回 503）。
 
 ## 部署
 
