@@ -6,14 +6,15 @@
 
 ## 交接（最新一次：2026-12-07，Rex）
 
-**已完成**：網站雛形已 merge 進 `main`，正式網址 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`）。首頁、商品列表（篩選＋價格排序）、商品頁（尺寸／訂閱）、購物車、假結帳、下單完成頁、右下角 Gemini AI 導購（推薦後附加入購物車按鈕）都能用。技術、語言、部署的決定已寫進 `docs/decisions.md`。
+**已完成**：網站已上線 **https://huddlesnacks.vercel.app**（程式在 `web/`，說明看 `web/README.md`，設計系統看 `DESIGN.md`）。PR #2（雛形）、#3（文件）、#4（crew 改 family、刪說明小字、移除「·」、Huddle AI 按鈕動畫）都已 merge 並部署。網站文案規則記在 `docs/decisions.md`。
 
 **下一步**：
-1. repo 擁有者授權 Vercel GitHub App，之後 PR 才會自動產生 preview 網址；在那之前，正式網址要由 Rex 手動部署。
-2. 組員補看一次 PR #2（已先 merge），有問題就開新 PR 修。
-3. Task 3 產品定案後，只要改 `web/lib/products.ts`（名稱、口味、價格、適合誰），網站和 AI 會一起更新。
-4. Task 4 包裝出來後，換掉 `web/components/Bag.tsx` 的 placeholder。
-5. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前要決定模型順序。
+1. repo 擁有者授權 Vercel GitHub App（Rex 會傳步驟），之後 Rex 在 Vercel 專案 `huddle-web` 接上 repo、Root Directory 設 `web`。在那之前，`main` 更新後要由 Rex 手動跑 `cd web && vercel deploy --prod`。
+2. 組員補看 PR #2（先 merge 了），有問題開新 PR。
+3. 待組內決定：logo 內建標語「FOR THE WHOLE CREW」要不要改成 family（網站文案已改 family）；包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
+4. AI 回覆約 8–17 秒（3.8 Flash 常高負載），demo 前決定是否把 3.6 Flash 排第一（改 `web/lib/assistant.ts` 的 `MODEL_CHAIN`）。
+5. Task 3 定案後改 `web/lib/products.ts`；Task 4 包裝出來後換掉 `web/components/Bag.tsx`。
+6. 12/14 demo 結束後撤銷 Gemini API key。
 
 ## 產品組
 
