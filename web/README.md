@@ -38,5 +38,8 @@ GEMINI_API_KEY=你的 key
 
 ## 部署
 
+- **正式網址：https://huddlesnacks.vercel.app**（Vercel 專案 `huddle-web`，在 Rex 的帳號下）
+
 - Vercel 專案的 Root Directory 設為 `web`，環境變數 `GEMINI_API_KEY` 設在 Vercel 後台。
 - `main` 對應正式網址；PR 用 preview 網址測試。
+- 目前 Vercel 還沒接 GitHub，所以要由 Rex 在 `main` 上手動跑 `cd web && vercel deploy --prod`。repo 擁有者授權 Vercel GitHub App 後就會改成自動部署（記得把 Root Directory 設成 `web`）。

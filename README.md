@@ -4,6 +4,8 @@ NTU「人工智慧時代之商業競爭策略」期末專題：用生成式 AI �
 
 > 新加入的人（或 AI 工具）：先讀這份 README，再看 `TASKS.md` 最上面的「交接」和 `CONTRIBUTING.md`。
 
+**正式網站**：https://huddlesnacks.vercel.app （程式在 `web/`，說明看 `web/README.md`）
+
 ## 一句話定位
 
 給 20–40 歲美國男性的 all-in-one 健康零食：低鹽、輕調味，**你、你家的狗/貓、你家小孩都能吃同一包**。
