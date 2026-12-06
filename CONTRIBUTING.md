@@ -14,7 +14,7 @@
 
 ## 測試與正式環境
 
-- 部署平台還沒定（見 `docs/decisions.md`），原則是：PR 用 **preview 網址**測試，`main` 對應**正式展示網址**。
+- 部署平台：Vercel（Root Directory 為 `web`）。原則是：PR 用 **preview 網址**測試，`main` 對應**正式展示網址**。
 - **12/12 之後 `main` 凍結**，只修 bug，不加新功能。
 
 ## 檔案放哪
@@ -23,7 +23,7 @@
 | --- | --- |
 | 文件 | `docs/` |
 | Logo、品牌素材 | `brand/` |
-| 網站程式碼 | 待技術選定後決定 |
+| 網站程式碼 | `web/`（Next.js，說明見 `web/README.md`） |
 | AI 產出的圖片 | `brand/` 或 `assets/`，並在 `docs/prompt-log.md` 記一筆 |
 
 ## 不要放進 repo 的東西

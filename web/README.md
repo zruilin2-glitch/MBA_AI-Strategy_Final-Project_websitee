@@ -1,0 +1,42 @@
+# HUDDLE 網站（web/）
+
+Next.js 16（App Router）+ Tailwind 4 的電商 demo。可以完整走一輪：首頁 → `/shop` → 商品頁 → 購物車 → `/checkout`（不收錢）→ `/order-confirmed`。右下角是 Gemini AI 導購。
+
+## 本機開發
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+AI 客服需要 `web/.env.local`（**不要 commit**，已在 `.gitignore`）：
+
+```
+GEMINI_API_KEY=你的 key
+```
+
+沒有 key 時，AI 會自動改用寫死的離線示範回覆，網站其他功能不受影響。
+
+## 要改內容去哪裡
+
+| 想改什麼 | 檔案 |
+| --- | --- |
+| 商品名稱、口味、價格、適合誰 | `lib/products.ts`（**唯一來源**，AI 的商品清單也是讀這裡） |
+| AI 的個性、規則、模型順序 | `lib/assistant.ts` |
+| 首頁文案 | `app/page.tsx` |
+| 顏色、字體、動畫 | `app/globals.css`（顏色要跟 `brand/tokens.css` 一致，不要自己加色） |
+| 包裝 placeholder | `components/Bag.tsx`（Task 4 包裝出來後換成圖片） |
+| Logo | `public/brand/`（從 `brand/logo/` 複製過來；Vercel 只上傳 `web/`，所以要放一份在這裡） |
+
+## AI 導購怎麼運作
+
+- 前端 `components/ChatWidget.tsx` 把對話送到 `app/api/chat/route.ts`，key 只存在 server 端。
+- Gemini 用 function calling（`recommend_products`）回傳推薦商品，前端顯示成卡片並附上「Add to cart」，**使用者按了才加入購物車**。
+- Fallback 順序：`gemini-3.8-flash`（8 秒逾時）→ `3.6-flash`（12 秒）→ `3.5-flash-lite` → `3.1-flash-lite`，全部失敗則改用離線回覆。
+- 2026-12-06 實測：3.8 Flash 常回 503（高負載）或逾時，實際多由 3.6 Flash 回答，一次對話約 8–17 秒。
+
+## 部署
+
+- Vercel 專案的 Root Directory 設為 `web`，環境變數 `GEMINI_API_KEY` 設在 Vercel 後台。
+- `main` 對應正式網址；PR 用 preview 網址測試。

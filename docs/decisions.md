@@ -4,6 +4,12 @@
 
 | 日期 | 決策 | 理由 | 決定者 |
 | --- | --- | --- | --- |
+| 2026-12-06 | 網站做成可完整點過的電商 demo（首頁、列表、商品頁、購物車、假結帳、下單完成），AI 導購會推薦並附加入購物車按鈕，由使用者按下才加入 | 台上能現場示範 AI agent 購物，這是老師最在意的點 | Rex |
+| 2026-12-06 | 網站技術：Next.js + Tailwind，程式碼放 `web/`，部署 Vercel；先用 CLI 部署，組員授權 GitHub App 後改為自動部署（PR → preview、`main` → 正式） | Rex 最熟、key 可藏在 server route、測試與正式環境自然分開 | Rex |
+| 2026-12-06 | 網站文案全英文；AI 客服用客人使用的語言回覆 | 市場在美國，但台上可用中文 demo | Rex |
+| 2026-12-06 | 商品先用中性 placeholder（Flavor A/B/C、Variety Pack、Crew Box），價格為假整數並標示 Demo pricing；包裝用品牌色 SVG placeholder；不放顧客評論 | Task 3、4 未定，不捏造內容；之後只要改 `web/lib/products.ts` | Rex |
+| 2026-12-06 | AI 模型 fallback：gemini-3.8-flash → 3.6-flash → 3.5-flash-lite → 3.1-flash-lite，用 Rex 的 key（未綁卡，demo 後撤銷） | 3.8 Flash 實測常高負載，需逐層退 | Rex |
+| 2026-12-06 | 視覺：編號段落 + 克制的 CSS 動畫，招牌動畫是 hero 的四顆指墊圍成掌印；不用 GSAP | 參考 Rex 個人網站與 hiphotoface，避免 AI 味的大邊界與過度動畫 | Rex |
 | 2026-12-06 | 品牌定案為 HUDDLE，並確定色票與字體（見 brand.md） | 組內投票結果 | 全組投票 |
 | 2026-12-05 | 拿掉中文副名，公司名稱與 logo 只用英文 | 中文副標放在 logo 上太突兀；市場在美國 | Rex |
 | 2026-12-05 | 公司名稱採英文主名＋中文副名，先提 5 案投票 → 已被同日「只用英文」取代 | 市場在美國，但組內和簡報要好溝通 | Rex |
@@ -13,6 +19,3 @@
 
 ## 待決策
 
-- **網站語言**：傾向全英文（市場在美國），Rex 會再跟組員確認。
-- **網站技術**：純 HTML/CSS、Next.js、還是建站工具（Framer、Webflow）？9 天的工期建議選組員最熟的那個。
-- **部署與測試環境**：建議 `main` 分支對應正式展示網址，PR 用 preview 網址測試，兩者不要混用。平台待定（GitHub Pages、Vercel、Netlify）。
