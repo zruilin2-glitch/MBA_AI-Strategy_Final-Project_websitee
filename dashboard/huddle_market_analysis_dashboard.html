@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUDDLE — 美國零食市場數據分析儀表板</title>
+  <style>
+    :root {
+      --bg: #F4EFE3;
+      --card: #FFFFFF;
+      --content: #FAF7F0;
+      --fg: #1E3B27;
+      --muted: #5B6B5D;
+      --border: #DFD7C5;
+      --huddle-green: #2F5D3A;
+      --huddle-pine: #1E3B27;
+      --huddle-toast: #9A6E42;
+      --huddle-oat: #F4EFE3;
+      --huddle-sage: #A8BC9C;
+      --huddle-biscuit: #E3C79A;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(30, 59, 39, 0.04);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--huddle-green);
+      color: var(--huddle-oat);
+    }
+
+    .subtitle { font-size: 12px; color: var(--muted); }
+    h1 { margin: 6px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--huddle-pine); }
+    h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--huddle-pine); }
+    p { margin: 0; }
+
+    .pill-note {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--content);
+      border: 1px solid var(--border);
+      color: var(--huddle-pine);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; color: var(--huddle-pine); }
+    .kpi-sub { font-size: 12px; font-weight: 600; color: var(--huddle-green); }
+    .kpi-sub.toast { color: var(--huddle-toast); }
+    .kpi-sub.muted { color: var(--muted); font-weight: 500; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: var(--content); }
+    .tab-btn.active {
+      background: var(--huddle-green);
+      color: var(--huddle-oat);
+      border-color: var(--huddle-green);
+    }
+    .hidden { display: none !important; }
+
+    /* Layouts */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--fg);
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--huddle-green); }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .seg-btn {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: var(--content);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--huddle-green);
+      color: var(--huddle-oat);
+    }
+
+    /* Progress split bars */
+    .split-block { display: flex; flex-direction: column; gap: 7px; }
+    .split-divider { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border); }
+    .split-labels { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; gap: 8px; }
+    .split-bar {
+      width: 100%;
+      height: 28px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+    .split-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .split-seg:hover { filter: brightness(0.92); }
+
+    /* Callout boxes */
+    .callout {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--content);
+      border-left: 4px solid var(--huddle-green);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .callout.toast { border-left-color: var(--huddle-toast); }
+    .callout-title { font-size: 12px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 5px; color: var(--huddle-green); }
+    .callout.toast .callout-title { color: var(--huddle-toast); }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: background 0.12s ease;
+    }
+    .legend-item:hover { background: var(--content); }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    th {
+      padding: 9px 10px 9px 0;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 10px 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr:hover { background: var(--content); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    /* SVG & Hover Interactions */
+    .chart-scroll { width: 100%; overflow-x: auto; }
+    svg text { user-select: none; }
+    .hoverable { cursor: pointer; transition: opacity 0.14s ease, filter 0.14s ease; }
+    .hoverable:hover { filter: brightness(0.88); }
+
+    /* Global Floating Tooltip */
+    #globalTooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(30, 59, 39, 0.14);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 12px;
+      color: var(--fg);
+      max-width: 270px;
+      line-height: 1.5;
+    }
+    #globalTooltip .tt-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--huddle-pine);
+    }
+    #globalTooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    #globalTooltip .tt-muted { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+    .audit-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .audit-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .audit-box li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div id="globalTooltip"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="card header">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="badge">HUDDLE</span>
+          <span class="subtitle">For the whole family · 市場數據佐證儀表板</span>
+        </div>
+        <h1>美國零食大盤結構分析與共食白海市場定位</h1>
+        <p class="subtitle">
+          資料來源：HBS Case #625-052 (Courseware #625-703) · 2019–2023 年（60 個月 · 7 大品類 · 166 SKUs · 78 品牌 · 9,960 筆紀錄）
+        </p>
+      </div>
+      <div class="pill-note">
+        目標客群：美國 20–40 歲男性（人／狗／貓共食＋小孩安心）
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">5 年累計營收（2019–2023）</div>
+        <div class="kpi-val">$228.76B</div>
+        <div class="kpi-sub">2023 年達 $50.57B (+22.8%)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">大盤年複合成長率 (CAGR)</div>
+        <div class="kpi-val">5.28%</div>
+        <div class="kpi-sub muted">鹹食 5.45% · 植物基 6.04%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">高溢價品類單價 (ASP)</div>
+        <div class="kpi-val">$5.84–$5.94</div>
+        <div class="kpi-sub toast">肉乾 $5.84 / 能量棒 $5.94（洋芋片 2 倍）</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">現有市售「毛孩禁食」缺口</div>
+        <div class="kpi-val">29.5%+</div>
+        <div class="kpi-sub toast">僅品名即 49/166 SKU 含毒或重辣（佔 31.5% 營收）</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview">1. 大盤趨勢與各年直方圖</button>
+      <button class="tab-btn" data-tab="matrix">2. 戰略定位矩陣（ASP × 成長率）</button>
+      <button class="tab-btn" data-tab="safety">3. 共食安全缺口與競爭門檻</button>
+      <button class="tab-btn" data-tab="benchmarks">4. 潔淨標籤對標 SKU 與稽核</button>
+    </nav>
+
+    <!-- TAB 1: Overview -->
+    <section id="tab-overview" class="tab-panel" style="display:flex;flex-direction:column;gap:18px;">
+      <div class="grid-3">
+        <!-- Annual Trend Stacked Bar / Single Line -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>2019–2023 各品類年度營收趨勢（單位：$B）</h2>
+              <p class="subtitle">滑鼠移至任一色塊即可查看該類別名稱與詳細數據；可下拉切換單一品類</p>
+            </div>
+            <select id="trendCategorySelect">
+              <option value="ALL">全部品類（總營收堆疊）</option>
+              <option value="Cookie">Cookie（餅乾）</option>
+              <option value="Cracker">Cracker（蘇打/脆餅）</option>
+              <option value="Potato Chip">Potato Chip（洋芋片）</option>
+              <option value="Bar">Bar（能量/蛋白棒）</option>
+              <option value="Dried Meat Snack">Dried Meat Snack（肉乾）</option>
+              <option value="Cheese Snack">Cheese Snack（起司零食）</option>
+              <option value="Pretzel">Pretzel（蝴蝶餅）</option>
+            </select>
+          </div>
+          <div id="trendChart" class="chart-scroll"></div>
+        </div>
+
+        <!-- Market Structure -->
+        <div class="card">
+          <h2 style="margin-bottom:4px;">市場結構拆解</h2>
+          <p class="subtitle" style="margin-bottom:14px;">鹹食主導大盤；植物基/潔淨概念領跑成長</p>
+
+          <div class="split-block">
+            <div class="split-labels">
+              <span>鹹食 Savory（57.6%）</span>
+              <span>甜食 Sweet（42.4%）</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-seg" style="width:57.6%;background:#2F5D3A;color:#F4EFE3;"
+                data-tt-title="鹹食 Savory（5 大品類）" data-tt-color="#2F5D3A"
+                data-tt-rows="5 年總營收|$131.76B (57.6%);5 年 CAGR|5.45%;加權平均單價|$3.74"
+                data-tt-note="涵蓋 Cracker、Potato Chip、Dried Meat、Cheese、Pretzel">$131.8B</div>
+              <div class="split-seg" style="width:42.4%;background:#E3C79A;color:#1E3B27;"
+                data-tt-title="甜食 Sweet（2 大品類）" data-tt-color="#E3C79A"
+                data-tt-rows="5 年總營收|$97.00B (42.4%);5 年 CAGR|5.05%;加權平均單價|$4.18"
+                data-tt-note="涵蓋 Cookie 與 Bar（巧克力/可可比例偏高）">$97.0B</div>
+            </div>
+            <p class="subtitle">鹹食規模比甜食大 36%，且成長率更高，契合 HUDDLE 低鹽鹹香定位。</p>
+          </div>
+
+          <div class="split-block split-divider">
+            <div class="split-labels">
+              <span>Plant-Based（45.7%）</span>
+              <span>Non-PB（54.3%）</span>
+            </div>
+            <div class="split-bar">
+              <div class="split-seg" style="width:45.7%;background:#A8BC9C;color:#1E3B27;"
+                data-tt-title="Plant-Based 植物基（74 SKUs）" data-tt-color="#A8BC9C"
+                data-tt-rows="5 年總營收|$104.51B (45.7%);5 年 CAGR|6.04%;加權平均單價|$3.75"
+                data-tt-note="成長速度領先 Non-PB 達 +1.40 個百分點">+6.04%/yr</div>
+              <div class="split-seg" style="width:54.3%;background:#9A6E42;color:#F4EFE3;"
+                data-tt-title="Non-Plant-Based（92 SKUs）" data-tt-color="#9A6E42"
+                data-tt-rows="5 年總營收|$124.25B (54.3%);5 年 CAGR|4.64%;加權平均單價|$4.06"
+                data-tt-note="傳統非植物基零食，成長動能相對較慢">+4.64%/yr</div>
+            </div>
+            <p class="subtitle">植物基與簡單穀物配方成長速度領先傳統配方 +1.40 個百分點。</p>
+          </div>
+
+          <div class="split-block split-divider">
+            <div style="font-size:12px;font-weight:700;">月度季節性指數（100 = 5 年月均 $3.81B）</div>
+            <div id="seasonalityChart"></div>
+            <p class="subtitle">全年落於 96.5–103.5（無明顯淡季），屬高頻日常剛需，利於 D2C 訂閱制。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category × Year Grouped Bar Chart -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>各類別 × 各年份營收直方圖（2019–2023，單位：$B）</h2>
+            <p class="subtitle">並排比較 7 大品類於每年的營收表現；滑鼠移至任一直條可查看類別名稱、年度營收、YoY 與 5 年 CAGR</p>
+          </div>
+          <div class="seg-group">
+            <button id="groupByCatBtn" class="seg-btn active">依品類分組（看各年成長）</button>
+            <button id="groupByYearBtn" class="seg-btn">依年份分組（看各品類規模）</button>
+          </div>
+        </div>
+        <div id="catYearBarChart" class="chart-scroll"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Strategic Matrix -->
+    <section id="tab-matrix" class="tab-panel hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card-head" style="margin-bottom:0;">
+          <div>
+            <h2>品類戰略定位泡泡圖：成長率 (CAGR) × 單價溢價 (ASP) × 市場規模</h2>
+            <p class="subtitle">圓圈大小 = 5 年總營收；顏色 = 品牌集中度（品牌綠 HHI &lt; 1,000 低壟斷，焦糖棕 HHI &ge; 1,000 巨頭主導）。滑鼠移至圓圈檢視詳情。</p>
+          </div>
+          <div class="legend" style="margin-top:0;">
+            <span class="legend-item"><span class="swatch" style="background:#2F5D3A;border-radius:999px;"></span>低集中度 (HHI &lt; 1,000)</span>
+            <span class="legend-item"><span class="swatch" style="background:#9A6E42;border-radius:999px;"></span>中高集中度 (HHI &ge; 1,000)</span>
+          </div>
+        </div>
+        <div id="bubbleChart" class="chart-scroll"></div>
+
+        <div class="grid-2" style="padding-top:14px;border-top:1px solid var(--border);">
+          <div class="callout">
+            <div class="callout-title">黃金切入點 A：肉乾 / 高蛋白乾糧（Dried Meat Snack）</div>
+            <strong>高單價（$5.84）＋低壟斷（CR3 34.7%, HHI 918）＋創新停滯（CAGR 0.17%）</strong>。傳統肉乾全靠重鹽、照燒、辣味支撐，過去 5 年幾乎零成長。HUDDLE 若推出「低鹽、無洋蔥大蒜、人類等級單一肉源、人貓狗共食」的輕調味肉條／肉乾，可直接享有高毛利定價權並避開巨頭正面戰場。
+          </div>
+          <div class="callout toast">
+            <div class="callout-title">黃金切入點 B：潔淨脆餅（Cracker / Savory Bites）</div>
+            <strong>大市場（$47.0B, 市占 20.6%）＋穩健成長（CAGR 5.50%）＋中高單價（$3.99）</strong>。品類內高達 76% 為植物基/極簡穀物堅果配方（如 Simple Mills 6.39%、Almond Nut-Thins 6.52%），消費者已習慣「低鹽、原味、全食物」，最能同時兼顧大人、毛孩與小孩。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Safety Gap & Concentration -->
+    <section id="tab-safety" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <h2>現有市售零食的「毛孩共食安全缺口」（僅依品名篩檢）</h2>
+            <p class="subtitle">滑鼠移至各色條可查看品類名稱與確切 SKU 數量／佔比</p>
+          </div>
+          <div id="safetyChart" class="chart-scroll"></div>
+          <p class="subtitle" style="padding-top:10px;border-top:1px solid var(--border);">
+            註：此為<strong>極度保守下限</strong>（僅看品名）。實際市售洋芋片、肉乾與起司條多數另含高鈉、洋蔥粉、大蒜粉或人工香料，真正可安心給毛孩與幼童共食的日常零食趨近於零。
+          </p>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <h2>各品類競爭門檻：前三大品牌市占率 (CR3) 與 HHI</h2>
+            <p class="subtitle">HHI 越低代表品類越分散、新創品牌（如 HUDDLE）越容易切入突圍；滑鼠移至長條看龍頭品牌</p>
+          </div>
+          <div id="hhiChart" class="chart-scroll"></div>
+          <p class="subtitle" style="padding-top:10px;border-top:1px solid var(--border);">
+            <strong>Bar（HHI 855）</strong>、<strong>Dried Meat Snack（HHI 918）</strong> 與 <strong>Cheese Snack（HHI 980）</strong> 為三大最分散品類；反觀 Cookie（Mondelez 獨占 28.0%）集中度最高。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Clean-Label Benchmarks & Audit -->
+    <section id="tab-benchmarks" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>潔淨標籤 / 低鹽 / 親子友善對標 SKU（精選代表品項）</h2>
+            <p class="subtitle">從 166 款產品中篩選出具備「無鹽、減脂、有機、單純原料、親子或高蛋白」特徵的代表 SKU</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="benchCatFilter">
+              <option value="ALL">全部品類</option>
+              <option value="Cracker">Cracker</option>
+              <option value="Dried Meat Snack">Dried Meat Snack</option>
+              <option value="Bar">Bar</option>
+              <option value="Cheese Snack">Cheese Snack</option>
+              <option value="Pretzel">Pretzel</option>
+            </select>
+            <input id="benchSearch" type="text" placeholder="搜尋品牌或品名..." style="width:180px;" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>產品名稱 (SKU)</th>
+                <th>品類</th>
+                <th>對標特質</th>
+                <th class="num">5 年營收</th>
+                <th class="num">加權 ASP</th>
+                <th class="num">5 年 CAGR</th>
+              </tr>
+            </thead>
+            <tbody id="benchTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="audit-box">
+          <strong style="color:var(--fg);">資料品質稽核與方法論聲明（誠實邊界）</strong>
+          <ul>
+            <li><strong>資料性質</strong>：本資料為 Harvard Business School 課堂教學案例數據（#625-052），同品類內 SKU 營收規模與成長趨勢呈現高度一致（合成資料特徵），適合用於<strong>品類層級的策略選擇</strong>，不應過度解讀單一 SKU 之間的微小差距。</li>
+            <li><strong>異常值檢出</strong>：全表 9,960 筆無缺失列（每 SKU 均滿 60 個月），但發現 <strong>1 筆 Units = 0</strong>（2022-10 Kraft String Cheese，營收 $14.93M）及 <strong>30 筆 Units &lt; 0.5M</strong> 造成單月 ASP 異常偏高（ASP &gt; $12 共 65 筆）。本儀表板全面採用「加權 ASP = 總營收 ÷ 總銷量」避免極端值扭曲。</li>
+            <li><strong>外部佐證建議</strong>：因本資料未含寵物食品與消費族群年齡性別，簡報時建議將本分析作為「人類健康零食大盤結構與定價基準」，再搭配公開查證之美國寵物飼養率（APPA / AVMA）與千禧世代毛孩消費趨勢作為交叉驗證。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Verified dataset aggregates from Builing an AI First Snack Company_Data.xlsx (9,960 rows)
+    // Calm, HUDDLE-brand-aligned earthy palette (with instant hover tooltip for exact category & metrics)
+    const categories = [
+      { name: 'Cookie', shortName: 'Cookie', label: '餅乾 (Cookie)', type: 'Sweet', skus: 25, pbSkus: 2, rev5y: 58065.4, share: 25.4, asp: 3.48, cagr: 6.28, cr3: 44.2, hhi: 1295, top1: 'Mondelez (28.0%)', annual: [10.21, 10.87, 11.57, 12.39, 13.02], toxic: 12, heavy: 0, color: '#9A6E42' },
+      { name: 'Cracker', shortName: 'Cracker', label: '脆餅 (Cracker)', type: 'Savory', skus: 21, pbSkus: 16, rev5y: 47045.6, share: 20.6, asp: 3.99, cagr: 5.50, cr3: 42.8, hhi: 1104, top1: 'Mondelez (23.7%)', annual: [8.42, 8.83, 9.34, 10.03, 10.43], toxic: 1, heavy: 0, color: '#2F5D3A' },
+      { name: 'Potato Chip', shortName: 'Potato Chip', label: '洋芋片 (Potato Chip)', type: 'Savory', skus: 25, pbSkus: 20, rev5y: 40139.9, share: 17.5, asp: 2.99, cagr: 10.19, cr3: 44.2, hhi: 1139, top1: 'Utz Brands (20.1%)', annual: [6.57, 7.20, 7.98, 8.72, 9.68], toxic: 2, heavy: 8, color: '#C29563' },
+      { name: 'Bar', shortName: 'Bar', label: '能量棒 (Bar)', type: 'Sweet', skus: 26, pbSkus: 11, rev5y: 38932.0, share: 17.0, asp: 5.94, cagr: 3.26, cr3: 30.8, hhi: 855, top1: 'Clif Bar (15.3%)', annual: [7.32, 7.57, 7.75, 7.97, 8.32], toxic: 10, heavy: 1, color: '#7D9B7E' },
+      { name: 'Dried Meat Snack', shortName: 'Dried Meat', label: '肉乾 (Dried Meat)', type: 'Savory', skus: 26, pbSkus: 4, rev5y: 16849.8, share: 7.4, asp: 5.84, cagr: 0.17, cr3: 34.7, hhi: 918, top1: 'Epic Provisions (11.7%)', annual: [3.35, 3.37, 3.37, 3.39, 3.37], toxic: 0, heavy: 9, color: '#1E3B27' },
+      { name: 'Cheese Snack', shortName: 'Cheese', label: '起司 (Cheese)', type: 'Savory', skus: 21, pbSkus: 7, rev5y: 15944.7, share: 7.0, asp: 4.99, cagr: 2.71, cr3: 38.6, hhi: 980, top1: 'Sargento (14.5%)', annual: [3.00, 3.08, 3.20, 3.32, 3.34], toxic: 0, heavy: 2, color: '#E3C79A' },
+      { name: 'Pretzel', shortName: 'Pretzel', label: '蝴蝶餅 (Pretzel)', type: 'Savory', skus: 22, pbSkus: 14, rev5y: 11782.2, share: 5.2, asp: 3.00, cagr: 1.06, cr3: 40.9, hhi: 1030, top1: 'Rold Gold (18.1%)', annual: [2.30, 2.35, 2.36, 2.36, 2.40], toxic: 4, heavy: 0, color: '#6E7F78' }
+    ];
+
+    const years = [2019, 2020, 2021, 2022, 2023];
+    // Calm natural progression for 2019–2023
+    const yearColors = ['#D7CFC0', '#A8BC9C', '#6E8F73', '#2F5D3A', '#9A6E42'];
+    const totalAnnual = [41.16, 43.27, 45.57, 48.20, 50.57];
+    const seasonality = [
+      { m: '1月', idx: 97.8, rev: 3.73 }, { m: '2月', idx: 96.5, rev: 3.68 }, { m: '3月', idx: 99.7, rev: 3.80 },
+      { m: '4月', idx: 100.0, rev: 3.81 }, { m: '5月', idx: 99.7, rev: 3.80 }, { m: '6月', idx: 100.1, rev: 3.82 },
+      { m: '7月', idx: 99.8, rev: 3.80 }, { m: '8月', idx: 99.8, rev: 3.80 }, { m: '9月', idx: 100.4, rev: 3.83 },
+      { m: '10月', idx: 99.8, rev: 3.80 }, { m: '11月', idx: 103.5, rev: 3.95 }, { m: '12月', idx: 103.0, rev: 3.93 }
+    ];
+
+    const benchmarks = [
+      { sku: "Simple Mills Fine Ground Sea Salt Almond Flour Crackers", cat: "Cracker", tag: "潔淨極簡 / 堅果粉 / 輕海鹽", rev: 2303.8, asp: 4.01, cagr: 6.39 },
+      { sku: "Blue Diamond Almond Nut-Thins", cat: "Cracker", tag: "無麩質 / 杏仁基底", rev: 2286.9, asp: 3.93, cagr: 6.52 },
+      { sku: "Carr's Table Water Crackers", cat: "Cracker", tag: "極簡原味 / 低調味", rev: 2252.8, asp: 4.03, cagr: 8.24 },
+      { sku: "Goldfish Pretzel", cat: "Cracker", tag: "親子友善 / 兒童市場代表", rev: 2271.0, asp: 3.99, cagr: 5.84 },
+      { sku: "Milton's Multi-Grain Crackers", cat: "Cracker", tag: "全穀物 / 健康取向", rev: 2244.8, asp: 3.99, cagr: 5.35 },
+      { sku: "Back to Nature Multi-Seed Rice Thins", cat: "Cracker", tag: "多穀種子 / 米餅基底", rev: 2218.6, asp: 3.94, cagr: 5.18 },
+      { sku: "Premium Saltines Unsalted Tops", cat: "Cracker", tag: "無鹽表層 / 低鈉直球對標", rev: 2206.1, asp: 4.00, cagr: 5.16 },
+      { sku: "Mary's Gone Crackers Original", cat: "Cracker", tag: "有機 / 全食物種子", rev: 2246.3, asp: 4.01, cagr: 5.00 },
+      { sku: "Late July Organic Classic Crackers", cat: "Cracker", tag: "有機 / 家庭日常", rev: 2212.7, asp: 3.95, cagr: 4.99 },
+      { sku: "Wheat Thins Reduced Fat", cat: "Cracker", tag: "減脂 / 輕負擔", rev: 2234.3, asp: 4.03, cagr: 3.81 },
+      { sku: "Country Archer Original Beef Jerky", cat: "Dried Meat Snack", tag: "草飼潔淨肉乾 / 無亞硝酸鹽", rev: 653.4, asp: 5.76, cagr: 1.51 },
+      { sku: "Epic Venison Sea Salt Pepper Strip", cat: "Dried Meat Snack", tag: "單一肉源 / 輕海鹽", rev: 675.0, asp: 5.86, cagr: 1.21 },
+      { sku: "Country Archer Turkey Jerky", cat: "Dried Meat Snack", tag: "低脂火雞肉 / 寵物友善肉源", rev: 643.4, asp: 5.99, cagr: 0.02 },
+      { sku: "Horizon Organic Mozzarella String Cheese", cat: "Cheese Snack", tag: "有機 / 親子高鈣點心", rev: 745.0, asp: 4.97, cagr: 3.46 },
+      { sku: "Babybel Light", cat: "Cheese Snack", tag: "輕脂 / 單顆控量", rev: 757.1, asp: 4.88, cagr: 2.22 },
+      { sku: "Annie's Organic White Cheddar Bunnies", cat: "Cheese Snack", tag: "有機 / 親子首選品牌", rev: 752.9, asp: 4.98, cagr: 2.22 },
+      { sku: "RXBAR Chocolate Sea Salt", cat: "Bar", tag: "透明極簡成分表（含可可非寵物安全）", rev: 1516.2, asp: 6.09, cagr: 4.31 },
+      { sku: "Kind Bar Almond & Coconut", cat: "Bar", tag: "原型堅果 / 輕甜", rev: 1498.5, asp: 5.93, cagr: 2.55 },
+      { sku: "Glutino Gluten Free Pretzel Sticks", cat: "Pretzel", tag: "無麩質 / 過敏原友善", rev: 526.9, asp: 2.92, cagr: 2.51 },
+      { sku: "Annie's Organic Whole Wheat Pretzel Bunnies", cat: "Pretzel", tag: "有機全麥 / 親子友善", rev: 540.2, asp: 2.98, cagr: 0.64 }
+    ];
+
+    // Global floating tooltip helper
+    const globalTooltip = document.getElementById('globalTooltip');
+    function showTooltip(e, title, color, rows, note) {
+      const swatch = color ? `<span class="swatch" style="background:${color};"></span>` : '';
+      const rowsHtml = rows.map(([k, v]) => `<div class="tt-row"><span style="color:var(--muted);">${k}</span><strong>${v}</strong></div>`).join('');
+      const noteHtml = note ? `<div class="tt-muted">${note}</div>` : '';
+      globalTooltip.innerHTML = `<div class="tt-head">${swatch}<span>${title}</span></div>${rowsHtml}${noteHtml}`;
+      globalTooltip.style.opacity = '1';
+      moveTooltip(e);
+    }
+    function moveTooltip(e) {
+      const pad = 14;
+      const w = globalTooltip.offsetWidth || 220;
+      const h = globalTooltip.offsetHeight || 100;
+      let left = e.clientX + pad;
+      let top = e.clientY - 12;
+      if (left + w > window.innerWidth - 10) left = e.clientX - w - pad;
+      if (top + h > window.innerHeight - 10) top = window.innerHeight - h - 10;
+      if (top < 10) top = 10;
+      globalTooltip.style.left = left + 'px';
+      globalTooltip.style.top = top + 'px';
+    }
+    function hideTooltip() {
+      globalTooltip.style.opacity = '0';
+    }
+
+    // Bind static split-bar tooltips
+    document.querySelectorAll('.split-seg').forEach(el => {
+      el.addEventListener('mouseenter', e => {
+        const rows = el.dataset.ttRows.split(';').map(r => r.split('|'));
+        showTooltip(e, el.dataset.ttTitle, el.dataset.ttColor, rows, el.dataset.ttNote);
+      });
+      el.addEventListener('mousemove', moveTooltip);
+      el.addEventListener('mouseleave', hideTooltip);
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
+        hideTooltip();
+      });
+    });
+
+    // 1. Trend Chart (Stacked Bar / Single Category Line) with full hover tooltips
+    function renderTrendChart(selectedCat) {
+      const container = document.getElementById('trendChart');
+      const w = 640, h = 290, padL = 48, padR = 24, padT = 26, padB = 34;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:460px;height:auto;display:block;">`;
+
+      if (selectedCat === 'ALL') {
+        const maxVal = 55;
+        [0, 10, 20, 30, 40, 50].forEach(v => {
+          const y = padT + plotH - (v / maxVal) * plotH;
+          svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1E3B27" stroke-opacity="0.12" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#5B6B5D">$${v}B</text>`;
+        });
+
+        const barW = 56;
+        const step = plotW / years.length;
+        years.forEach((yr, yi) => {
+          const cx = padL + step * yi + step / 2;
+          let cum = 0;
+          [...categories].reverse().forEach(cat => {
+            const val = cat.annual[yi];
+            const prev = yi > 0 ? cat.annual[yi - 1] : null;
+            const yoy = prev ? (((val - prev) / prev) * 100).toFixed(1) : '';
+            const yrShare = ((val / totalAnnual[yi]) * 100).toFixed(1);
+            const bh = (val / maxVal) * plotH;
+            const y = padT + plotH - ((cum + val) / maxVal) * plotH;
+            svg += `<rect class="hoverable trend-seg" x="${cx - barW/2}" y="${y}" width="${barW}" height="${bh}"
+              fill="${cat.color}" stroke="#FFFFFF" stroke-width="0.6" rx="1"
+              data-cat="${cat.name}" data-label="${cat.label}" data-color="${cat.color}"
+              data-yr="${yr}" data-val="${val.toFixed(2)}" data-share="${yrShare}"
+              data-yoy="${yoy}" data-cagr="${cat.cagr.toFixed(2)}" data-asp="${cat.asp.toFixed(2)}"/>`;
+            cum += val;
+          });
+          const topY = padT + plotH - (totalAnnual[yi] / maxVal) * plotH;
+          svg += `<text x="${cx}" y="${topY - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3B27">$${totalAnnual[yi].toFixed(1)}B</text>`;
+          svg += `<text x="${cx}" y="${h - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="#5B6B5D">${yr}</text>`;
+        });
+      } else {
+        const cat = categories.find(c => c.name === selectedCat);
+        const minV = Math.floor(Math.min(...cat.annual) * 0.85 * 10) / 10;
+        const maxV = Math.ceil(Math.max(...cat.annual) * 1.12 * 10) / 10;
+        const range = Math.max(maxV - minV, 0.5);
+
+        for (let i = 0; i <= 4; i++) {
+          const v = minV + (range * i) / 4;
+          const y = padT + plotH - (i / 4) * plotH;
+          svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1E3B27" stroke-opacity="0.12" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#5B6B5D">$${v.toFixed(1)}B</text>`;
+        }
+
+        const step = plotW / (years.length - 1);
+        const pts = cat.annual.map((v, i) => ({
+          x: padL + step * i,
+          y: padT + plotH - ((v - minV) / range) * plotH,
+          v,
+          yr: years[i],
+          yoy: i > 0 ? (((v - cat.annual[i - 1]) / cat.annual[i - 1]) * 100).toFixed(1) : ''
+        }));
+        const d = pts.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(' ');
+        svg += `<path d="${d}" fill="none" stroke="${cat.color}" stroke-width="3.5" stroke-linecap="round"/>`;
+        pts.forEach(p => {
+          svg += `<circle class="hoverable trend-pt" cx="${p.x}" cy="${p.y}" r="7" fill="${cat.color}" stroke="#FFFFFF" stroke-width="2"
+            data-label="${cat.label}" data-color="${cat.color}" data-yr="${p.yr}" data-val="${p.v.toFixed(2)}"
+            data-yoy="${p.yoy}" data-cagr="${cat.cagr.toFixed(2)}" data-asp="${cat.asp.toFixed(2)}"/>`;
+          svg += `<text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3B27">$${p.v.toFixed(2)}B</text>`;
+          svg += `<text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="12" font-weight="600" fill="#5B6B5D">${p.yr}</text>`;
+        });
+        svg += `<text x="${w - padR}" y="${padT - 8}" text-anchor="end" font-size="12" font-weight="700" fill="${cat.color}">5Y CAGR: ${cat.cagr.toFixed(2)}% | ASP: $${cat.asp.toFixed(2)}</text>`;
+      }
+
+      svg += `</svg>`;
+      if (selectedCat === 'ALL') {
+        svg += `<div class="legend">` +
+          categories.map(c => `<span class="legend-item trend-legend" data-cat="${c.name}"><span class="swatch" style="background:${c.color}"></span>${c.name} (${c.cagr}%)</span>`).join('') +
+          `</div>`;
+      }
+      container.innerHTML = svg;
+
+      // Bind tooltips & category highlight
+      container.querySelectorAll('.trend-seg').forEach(seg => {
+        seg.addEventListener('mouseenter', e => {
+          const rows = [
+            ['年份', `${seg.dataset.yr} 年`],
+            ['該年營收', `$${seg.dataset.val}B（占當年 ${seg.dataset.share}%）`],
+            ...(seg.dataset.yoy ? [['YoY 成長', `${+seg.dataset.yoy >= 0 ? '+' : ''}${seg.dataset.yoy}%`]] : []),
+            ['5 年 CAGR', `${seg.dataset.cagr}%`],
+            ['加權單價 ASP', `$${seg.dataset.asp}`]
+          ];
+          showTooltip(e, seg.dataset.label, seg.dataset.color, rows);
+        });
+        seg.addEventListener('mousemove', moveTooltip);
+        seg.addEventListener('mouseleave', hideTooltip);
+      });
+
+      container.querySelectorAll('.trend-pt').forEach(pt => {
+        pt.addEventListener('mouseenter', e => {
+          const rows = [
+            ['年份', `${pt.dataset.yr} 年`],
+            ['該年營收', `$${pt.dataset.val}B`],
+            ...(pt.dataset.yoy ? [['YoY 成長', `${+pt.dataset.yoy >= 0 ? '+' : ''}${pt.dataset.yoy}%`]] : []),
+            ['5 年 CAGR', `${pt.dataset.cagr}%`],
+            ['加權單價 ASP', `$${pt.dataset.asp}`]
+          ];
+          showTooltip(e, pt.dataset.label, pt.dataset.color, rows);
+        });
+        pt.addEventListener('mousemove', moveTooltip);
+        pt.addEventListener('mouseleave', hideTooltip);
+      });
+
+      // Hovering legend highlights that category across all 5 stacked bars & shows summary tooltip
+      container.querySelectorAll('.trend-legend').forEach(item => {
+        const cat = categories.find(c => c.name === item.dataset.cat);
+        item.addEventListener('mouseenter', e => {
+          container.querySelectorAll('.trend-seg').forEach(s => {
+            s.style.opacity = s.dataset.cat === cat.name ? '1' : '0.25';
+          });
+          showTooltip(e, cat.label, cat.color, [
+            ['5 年累計營收', `$${(cat.rev5y/1000).toFixed(2)}B（市占 ${cat.share}%）`],
+            ['2019 → 2023', `$${cat.annual[0].toFixed(2)}B → $${cat.annual[4].toFixed(2)}B`],
+            ['5 年 CAGR', `${cat.cagr.toFixed(2)}%`],
+            ['加權單價 ASP', `$${cat.asp.toFixed(2)}`]
+          ], '點擊可切換為此品類獨立趨勢線');
+        });
+        item.addEventListener('mousemove', moveTooltip);
+        item.addEventListener('mouseleave', () => {
+          container.querySelectorAll('.trend-seg').forEach(s => { s.style.opacity = '1'; });
+          hideTooltip();
+        });
+        item.addEventListener('click', () => {
+          document.getElementById('trendCategorySelect').value = cat.name;
+          renderTrendChart(cat.name);
+          hideTooltip();
+        });
+      });
+    }
+
+    document.getElementById('trendCategorySelect').addEventListener('change', e => renderTrendChart(e.target.value));
+    renderTrendChart('ALL');
+
+    // Seasonality mini chart with hover tooltip
+    (function renderSeasonality() {
+      const w = 320, h = 88, padL = 10, padR = 10, padT = 16, padB = 20;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const step = plotW / seasonality.length;
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">`;
+      const baseY = padT + plotH - ((100 - 94) / 12) * plotH;
+      svg += `<line x1="${padL}" y1="${baseY}" x2="${w - padR}" y2="${baseY}" stroke="#1E3B27" stroke-opacity="0.25" stroke-dasharray="2,2"/>`;
+      seasonality.forEach((s, i) => {
+        const x = padL + i * step + 3;
+        const bw = step - 6;
+        const bh = ((s.idx - 94) / 12) * plotH;
+        const y = padT + plotH - bh;
+        const fill = s.idx >= 102 ? '#9A6E42' : '#2F5D3A';
+        svg += `<rect class="hoverable sea-bar" x="${x}" y="${y}" width="${bw}" height="${bh}" fill="${fill}" rx="2"
+          data-m="${s.m}" data-idx="${s.idx}" data-rev="${s.rev.toFixed(2)}" data-color="${fill}"/>`;
+        if (i === 0 || i === 5 || i === 10 || i === 11) {
+          svg += `<text x="${x + bw/2}" y="${h - 4}" text-anchor="middle" font-size="10" fill="#5B6B5D">${s.m}</text>`;
+        }
+      });
+      svg += `</svg>`;
+      const el = document.getElementById('seasonalityChart');
+      el.innerHTML = svg;
+      el.querySelectorAll('.sea-bar').forEach(b => {
+        b.addEventListener('mouseenter', e => {
+          showTooltip(e, `${b.dataset.m} 季節性表現`, b.dataset.color, [
+            ['季節性指數', `${b.dataset.idx}（月均 = 100）`],
+            ['5 年該月均營收', `$${b.dataset.rev}B`]
+          ]);
+        });
+        b.addEventListener('mousemove', moveTooltip);
+        b.addEventListener('mouseleave', hideTooltip);
+      });
+    })();
+
+    // 1B. Category × Year Grouped Bar Chart (各類別各年份營收直方圖)
+    function renderCatYearBarChart(mode) {
+      const container = document.getElementById('catYearBarChart');
+      const w = 960, h = 345, padL = 52, padR = 24, padT = 28, padB = 46;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxVal = 14.5;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:660px;height:auto;display:block;">`;
+
+      [0, 2, 4, 6, 8, 10, 12, 14].forEach(v => {
+        const y = padT + plotH - (v / maxVal) * plotH;
+        svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#1E3B27" stroke-opacity="0.11" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#5B6B5D">$${v}B</text>`;
+      });
+      svg += `<line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#1E3B27" stroke-opacity="0.3"/>`;
+
+      if (mode === 'byCategory') {
+        const groupW = plotW / categories.length;
+        const innerPad = 14;
+        const barGap = 3;
+        const barW = (groupW - innerPad * 2 - barGap * (years.length - 1)) / years.length;
+
+        categories.forEach((cat, ci) => {
+          const gx = padL + ci * groupW;
+          if (ci % 2 === 1) {
+            svg += `<rect x="${gx}" y="${padT}" width="${groupW}" height="${plotH}" fill="#1E3B27" fill-opacity="0.025"/>`;
+          }
+          years.forEach((yr, yi) => {
+            const val = cat.annual[yi];
+            const prev = yi > 0 ? cat.annual[yi - 1] : null;
+            const yoy = prev ? (((val - prev) / prev) * 100).toFixed(1) : '';
+            const bh = (val / maxVal) * plotH;
+            const bx = gx + innerPad + yi * (barW + barGap);
+            const by = padT + plotH - bh;
+            svg += `<rect class="hoverable cat-year-bar" x="${bx}" y="${by}" width="${barW}" height="${bh}"
+              fill="${yearColors[yi]}" rx="2.5"
+              data-label="${cat.label}" data-color="${yearColors[yi]}" data-yr="${yr}"
+              data-val="${val.toFixed(2)}" data-yoy="${yoy}" data-cagr="${cat.cagr.toFixed(2)}" data-asp="${cat.asp.toFixed(2)}"/>`;
+            if (yi === 0 || yi === years.length - 1) {
+              svg += `<text x="${bx + barW/2}" y="${by - 5}" text-anchor="middle" font-size="10" font-weight="600" fill="#1E3B27">${val.toFixed(1)}</text>`;
+            }
+          });
+          svg += `<text x="${gx + groupW/2}" y="${padT + plotH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3B27">${cat.shortName}</text>`;
+          svg += `<text x="${gx + groupW/2}" y="${padT + plotH + 34}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${cat.cagr >= 5 ? '#2F5D3A' : '#5B6B5D'}">CAGR ${cat.cagr.toFixed(1)}%</text>`;
+        });
+      } else {
+        const groupW = plotW / years.length;
+        const innerPad = 14;
+        const barGap = 3;
+        const barW = (groupW - innerPad * 2 - barGap * (categories.length - 1)) / categories.length;
+
+        years.forEach((yr, yi) => {
+          const gx = padL + yi * groupW;
+          if (yi % 2 === 1) {
+            svg += `<rect x="${gx}" y="${padT}" width="${groupW}" height="${plotH}" fill="#1E3B27" fill-opacity="0.025"/>`;
+          }
+          categories.forEach((cat, ci) => {
+            const val = cat.annual[yi];
+            const prev = yi > 0 ? cat.annual[yi - 1] : null;
+            const yoy = prev ? (((val - prev) / prev) * 100).toFixed(1) : '';
+            const bh = (val / maxVal) * plotH;
+            const bx = gx + innerPad + ci * (barW + barGap);
+            const by = padT + plotH - bh;
+            svg += `<rect class="hoverable cat-year-bar" x="${bx}" y="${by}" width="${barW}" height="${bh}"
+              fill="${cat.color}" rx="2.5" data-cat="${cat.name}"
+              data-label="${cat.label}" data-color="${cat.color}" data-yr="${yr}"
+              data-val="${val.toFixed(2)}" data-yoy="${yoy}" data-cagr="${cat.cagr.toFixed(2)}" data-asp="${cat.asp.toFixed(2)}"/>`;
+            svg += `<text x="${bx + barW/2}" y="${by - 4}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1E3B27">${val.toFixed(1)}</text>`;
+          });
+          svg += `<text x="${gx + groupW/2}" y="${padT + plotH + 20}" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3B27">${yr}</text>`;
+          svg += `<text x="${gx + groupW/2}" y="${padT + plotH + 35}" text-anchor="middle" font-size="10.5" fill="#5B6B5D">合計 $${totalAnnual[yi].toFixed(1)}B</text>`;
+        });
+      }
+
+      svg += `</svg>`;
+
+      if (mode === 'byCategory') {
+        svg += `<div class="legend">` +
+          `<span style="font-weight:700;color:var(--muted);">年份圖例：</span>` +
+          years.map((yr, i) => `<span class="legend-item"><span class="swatch" style="background:${yearColors[i]}"></span>${yr} 年</span>`).join('') +
+          `<span class="subtitle" style="margin-left:auto;">（直條上方數字為 2019 與 2023 年營收，單位 $B）</span></div>`;
+      } else {
+        svg += `<div class="legend">` +
+          `<span style="font-weight:700;color:var(--muted);">品類圖例（滑鼠移上可高亮）：</span>` +
+          categories.map(c => `<span class="legend-item byyear-legend" data-cat="${c.name}"><span class="swatch" style="background:${c.color}"></span>${c.name}</span>`).join('') +
+          `</div>`;
+      }
+
+      container.innerHTML = svg;
+
+      container.querySelectorAll('.cat-year-bar').forEach(bar => {
+        bar.addEventListener('mouseenter', e => {
+          const rows = [
+            ['年份', `${bar.dataset.yr} 年`],
+            ['年度營收', `$${bar.dataset.val}B`],
+            ...(bar.dataset.yoy ? [['YoY 成長', `${+bar.dataset.yoy >= 0 ? '+' : ''}${bar.dataset.yoy}%`]] : []),
+            ['5 年 CAGR', `${bar.dataset.cagr}%`],
+            ['加權單價 ASP', `$${bar.dataset.asp}`]
+          ];
+          showTooltip(e, bar.dataset.label, bar.dataset.color, rows);
+        });
+        bar.addEventListener('mousemove', moveTooltip);
+        bar.addEventListener('mouseleave', hideTooltip);
+      });
+
+      container.querySelectorAll('.byyear-legend').forEach(item => {
+        const cat = categories.find(c => c.name === item.dataset.cat);
+        item.addEventListener('mouseenter', e => {
+          container.querySelectorAll('.cat-year-bar').forEach(b => {
+            b.style.opacity = b.dataset.cat === cat.name ? '1' : '0.22';
+          });
+          showTooltip(e, cat.label, cat.color, [
+            ['5 年累計營收', `$${(cat.rev5y/1000).toFixed(2)}B`],
+            ['2019 → 2023', `$${cat.annual[0].toFixed(2)}B → $${cat.annual[4].toFixed(2)}B`],
+            ['5 年 CAGR', `${cat.cagr.toFixed(2)}%`]
+          ]);
+        });
+        item.addEventListener('mousemove', moveTooltip);
+        item.addEventListener('mouseleave', () => {
+          container.querySelectorAll('.cat-year-bar').forEach(b => { b.style.opacity = '1'; });
+          hideTooltip();
+        });
+      });
+    }
+
+    const btnCat = document.getElementById('groupByCatBtn');
+    const btnYr = document.getElementById('groupByYearBtn');
+    btnCat.addEventListener('click', () => {
+      btnCat.classList.add('active');
+      btnYr.classList.remove('active');
+      renderCatYearBarChart('byCategory');
+    });
+    btnYr.addEventListener('click', () => {
+      btnYr.classList.add('active');
+      btnCat.classList.remove('active');
+      renderCatYearBarChart('byYear');
+    });
+    renderCatYearBarChart('byCategory');
+
+    // 2. Strategic Positioning Bubble Chart
+    (function renderBubbleChart() {
+      const w = 820, h = 380, padL = 64, padR = 36, padT = 30, padB = 48;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const xMin = -0.8, xMax = 11.5;
+      const yMin = 2.4, yMax = 6.6;
+      const sx = v => padL + ((v - xMin) / (xMax - xMin)) * plotW;
+      const sy = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:560px;height:auto;display:block;">`;
+
+      svg += `<rect x="${sx(-0.5)}" y="${sy(6.4)}" width="${sx(3.8)-sx(-0.5)}" height="${sy(4.6)-sy(6.4)}" fill="#2F5D3A" fill-opacity="0.08" stroke="#2F5D3A" stroke-opacity="0.35" stroke-dasharray="4,4" rx="8"/>`;
+      svg += `<text x="${sx(-0.3)}" y="${sy(6.22)}" font-size="12" font-weight="700" fill="#2F5D3A">高溢價・低壟斷顛覆區（肉乾/高蛋白）</text>`;
+
+      svg += `<rect x="${sx(4.5)}" y="${sy(4.55)}" width="${sx(6.8)-sx(4.5)}" height="${sy(3.55)-sy(4.55)}" fill="#9A6E42" fill-opacity="0.09" stroke="#9A6E42" stroke-opacity="0.4" stroke-dasharray="4,4" rx="8"/>`;
+      svg += `<text x="${sx(4.65)}" y="${sy(4.38)}" font-size="12" font-weight="700" fill="#9A6E42">潔淨脆餅成長區</text>`;
+
+      [0, 2, 4, 6, 8, 10].forEach(x => {
+        const px = sx(x);
+        svg += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${h - padB}" stroke="#1E3B27" stroke-opacity="0.1"/>`;
+        svg += `<text x="${px}" y="${h - padB + 18}" text-anchor="middle" font-size="12" fill="#5B6B5D">${x}%</text>`;
+      });
+      [3, 4, 5, 6].forEach(y => {
+        const py = sy(y);
+        svg += `<line x1="${padL}" y1="${py}" x2="${w - padR}" y2="${py}" stroke="#1E3B27" stroke-opacity="0.1"/>`;
+        svg += `<text x="${padL - 10}" y="${py + 4}" text-anchor="end" font-size="12" fill="#5B6B5D">$${y.toFixed(0)}</text>`;
+      });
+
+      svg += `<text x="${padL + plotW/2}" y="${h - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3B27">5 年營收複合成長率 (2019–2023 CAGR %)</text>`;
+      svg += `<text x="16" y="${padT + plotH/2}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3B27" transform="rotate(-90 16 ${padT + plotH/2})">加權平均單價 (ASP $/unit)</text>`;
+
+      categories.forEach((c, idx) => {
+        const cx = sx(c.cagr);
+        const cy = sy(c.asp);
+        const r = Math.sqrt(c.rev5y / 1000) * 5.2;
+        const fill = c.hhi < 1000 ? '#2F5D3A' : '#9A6E42';
+        svg += `<g class="hoverable bubble-node" data-idx="${idx}">`;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="0.8" stroke="${fill}" stroke-width="2"/>`;
+        const outside = (c.name === 'Dried Meat Snack' || c.name === 'Pretzel' || c.name === 'Cheese Snack');
+        const labelY = outside ? cy - r - 8 : cy + 4;
+        const textFill = outside ? '#1E3B27' : '#F4EFE3';
+        svg += `<text x="${cx}" y="${labelY}" text-anchor="middle" font-size="12" font-weight="700" fill="${textFill}">${c.name}</text>`;
+        svg += `</g>`;
+      });
+
+      svg += `</svg>`;
+      const el = document.getElementById('bubbleChart');
+      el.innerHTML = svg;
+
+      el.querySelectorAll('.bubble-node').forEach(node => {
+        const c = categories[+node.dataset.idx];
+        const fill = c.hhi < 1000 ? '#2F5D3A' : '#9A6E42';
+        node.addEventListener('mouseenter', e => {
+          showTooltip(e, c.label, fill, [
+            ['5 年總營收', `$${(c.rev5y/1000).toFixed(2)}B（市占 ${c.share}%）`],
+            ['5 年 CAGR', `${c.cagr.toFixed(2)}%`],
+            ['加權單價 ASP', `$${c.asp.toFixed(2)}`],
+            ['品牌集中度', `HHI ${c.hhi} · CR3 ${c.cr3}%`],
+            ['龍頭品牌', c.top1]
+          ]);
+        });
+        node.addEventListener('mousemove', moveTooltip);
+        node.addEventListener('mouseleave', hideTooltip);
+      });
+    })();
+
+    // 3. Pet Safety Gap Horizontal Stacked Bar with full hover tooltips
+    (function renderSafetyChart() {
+      const w = 500, rowH = 40, padL = 132, padR = 54, padT = 14, padB = 18;
+      const sorted = [...categories].sort((a, b) => ((b.toxic + b.heavy) / b.skus) - ((a.toxic + a.heavy) / a.skus));
+      const h = padT + sorted.length * rowH + padB;
+      const plotW = w - padL - padR;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:360px;height:auto;display:block;">`;
+      sorted.forEach((c, i) => {
+        const y = padT + i * rowH + 6;
+        const bh = 22;
+        const tPct = (c.toxic / c.skus) * 100;
+        const hPct = (c.heavy / c.skus) * 100;
+        const rCnt = c.skus - c.toxic - c.heavy;
+        const rPct = 100 - tPct - hPct;
+        const tw = (tPct / 100) * plotW;
+        const hw = (hPct / 100) * plotW;
+        const rw = (rPct / 100) * plotW;
+
+        svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="12" font-weight="600" fill="#1E3B27">${c.name}</text>`;
+        svg += `<rect class="hoverable safe-seg" x="${padL}" y="${y}" width="${tw}" height="${bh}" fill="#8C4A32"
+          data-label="${c.label}" data-type="品名含明確對毛孩有毒成分" data-color="#8C4A32"
+          data-cnt="${c.toxic}/${c.skus} SKUs" data-pct="${tPct.toFixed(1)}%" data-tot="${(tPct+hPct).toFixed(1)}%"/>`;
+        svg += `<rect class="hoverable safe-seg" x="${padL + tw}" y="${y}" width="${hw}" height="${bh}" fill="#D9B382"
+          data-label="${c.label}" data-type="品名含重辣/高鈉調味" data-color="#D9B382"
+          data-cnt="${c.heavy}/${c.skus} SKUs" data-pct="${hPct.toFixed(1)}%" data-tot="${(tPct+hPct).toFixed(1)}%"/>`;
+        svg += `<rect class="hoverable safe-seg" x="${padL + tw + hw}" y="${y}" width="${rw}" height="${bh}" fill="#C8D3C2"
+          data-label="${c.label}" data-type="品名未顯性標示（仍需看成分表含鈉量）" data-color="#C8D3C2"
+          data-cnt="${rCnt}/${c.skus} SKUs" data-pct="${rPct.toFixed(1)}%" data-tot="${(tPct+hPct).toFixed(1)}%"/>`;
+        svg += `<text x="${padL + plotW + 8}" y="${y + 15}" font-size="12" font-weight="700" fill="#1E3B27">${(tPct + hPct).toFixed(0)}%</text>`;
+      });
+      svg += `</svg>`;
+      svg += `<div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#8C4A32"></span>品名含明確有毒成分 (17.5%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#D9B382"></span>品名含重辣/重鹹調味 (12.0%)</span>
+        <span class="legend-item"><span class="swatch" style="background:#C8D3C2"></span>其餘 SKU（仍多含高鹽/蔥蒜粉）</span>
+      </div>`;
+
+      const el = document.getElementById('safetyChart');
+      el.innerHTML = svg;
+      el.querySelectorAll('.safe-seg').forEach(seg => {
+        seg.addEventListener('mouseenter', e => {
+          showTooltip(e, seg.dataset.label, seg.dataset.color, [
+            ['分類', seg.dataset.type],
+            ['SKU 數量', `${seg.dataset.cnt}（${seg.dataset.pct}）`],
+            ['該品類顯性禁食合計', seg.dataset.tot]
+          ]);
+        });
+        seg.addEventListener('mousemove', moveTooltip);
+        seg.addEventListener('mouseleave', hideTooltip);
+      });
+    })();
+
+    // 4. HHI / Concentration Chart with hover tooltips
+    (function renderHhiChart() {
+      const w = 500, rowH = 40, padL = 132, padR = 82, padT = 14, padB = 34;
+      const sorted = [...categories].sort((a, b) => a.hhi - b.hhi);
+      const h = padT + sorted.length * rowH + padB;
+      const plotW = w - padL - padR;
+      const maxHhi = 1450;
+
+      let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;min-width:360px;height:auto;display:block;">`;
+      const x1000 = padL + (1000 / maxHhi) * plotW;
+      svg += `<line x1="${x1000}" y1="${padT}" x2="${x1000}" y2="${h - padB}" stroke="#9A6E42" stroke-dasharray="3,3" stroke-opacity="0.75"/>`;
+      svg += `<text x="${x1000}" y="${h - 14}" text-anchor="middle" font-size="11" fill="#9A6E42">HHI = 1,000（低集中分界）</text>`;
+
+      sorted.forEach((c, i) => {
+        const y = padT + i * rowH + 6;
+        const bh = 22;
+        const bw = (c.hhi / maxHhi) * plotW;
+        const fill = c.hhi < 1000 ? '#2F5D3A' : '#9A6E42';
+        svg += `<text x="${padL - 8}" y="${y + 15}" text-anchor="end" font-size="12" font-weight="600" fill="#1E3B27">${c.name}</text>`;
+        svg += `<rect class="hoverable hhi-bar" x="${padL}" y="${y}" width="${bw}" height="${bh}" fill="${fill}" rx="4"
+          data-label="${c.label}" data-color="${fill}" data-hhi="${c.hhi}" data-cr3="${c.cr3}" data-top1="${c.top1}" data-rev="${(c.rev5y/1000).toFixed(2)}"/>`;
+        svg += `<text x="${padL + bw + 6}" y="${y + 15}" font-size="11.5" font-weight="700" fill="#1E3B27">${c.hhi} (CR3 ${c.cr3}%)</text>`;
+      });
+      svg += `</svg>`;
+
+      const el = document.getElementById('hhiChart');
+      el.innerHTML = svg;
+      el.querySelectorAll('.hhi-bar').forEach(b => {
+        b.addEventListener('mouseenter', e => {
+          const level = +b.dataset.hhi < 1000 ? '低集中度（利於新創品牌切入）' : '中高集中度（巨頭占比較高）';
+          showTooltip(e, b.dataset.label, b.dataset.color, [
+            ['HHI 指數', b.dataset.hhi],
+            ['前三大市占 CR3', `${b.dataset.cr3}%`],
+            ['龍頭品牌', b.dataset.top1],
+            ['5 年總營收', `$${b.dataset.rev}B`]
+          ], level);
+        });
+        b.addEventListener('mousemove', moveTooltip);
+        b.addEventListener('mouseleave', hideTooltip);
+      });
+    })();
+
+    // 5. Benchmarks Table
+    function renderBenchmarks() {
+      const catF = document.getElementById('benchCatFilter').value;
+      const q = document.getElementById('benchSearch').value.trim().toLowerCase();
+      const rows = benchmarks.filter(b =>
+        (catF === 'ALL' || b.cat === catF) &&
+        (!q || b.sku.toLowerCase().includes(q) || b.tag.toLowerCase().includes(q))
+      );
+      const tbody = document.getElementById('benchTableBody');
+      tbody.innerHTML = rows.map(b => `
+        <tr>
+          <td style="font-weight:600;">${b.sku}</td>
+          <td><span class="cat-tag">${b.cat}</span></td>
+          <td style="color:var(--muted);">${b.tag}</td>
+          <td class="num">$${b.rev.toFixed(1)}M</td>
+          <td class="num" style="font-weight:600;">$${b.asp.toFixed(2)}</td>
+          <td class="num" style="font-weight:700;color:${b.cagr >= 5 ? '#2F5D3A' : 'var(--fg)'};">${b.cagr.toFixed(2)}%</td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('benchCatFilter').addEventListener('change', renderBenchmarks);
+    document.getElementById('benchSearch').addEventListener('input', renderBenchmarks);
+    renderBenchmarks();
+  </script>
+</body>
+</html>
