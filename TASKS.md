@@ -11,7 +11,7 @@
 **下一步**：
 1. repo 擁有者授權 Vercel GitHub App（Rex 會傳步驟），之後 Rex 在 Vercel 專案 `huddle-web` 接上 repo、Root Directory 設 `web`。在那之前，`main` 更新後要由 Rex 手動跑 `cd web && vercel deploy --prod`。
 2. 組員補看 PR #2（先 merge 了），有問題開新 PR。
-3. logo 標語已改成「FOR THE WHOLE FAMILY」（`brand/logo/` 全部重出，舊檔已覆蓋），組員手上如果有舊的 crew 版 logo 請刪掉、重新從 repo 拿。待組內決定：包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
+3. logo 標語已改成「FOR THE WHOLE FAMILY」（`brand/logo/` 全部重出，舊檔已覆蓋），組員手上如果有舊的 crew 版 logo 請刪掉、重新從 repo 拿。網站上的 logo 圖案只有一處不是官方色：暫代包裝（`web/components/Bag.tsx`）sage 和 biscuit 兩款淺色袋上的圖案用松綠 `#1E3B27`，官方只有綠 `#2F5D3A` 和燕麥白。12/8 決定先不動，等 Task 4 正式包裝出來時一併處理（聊天頭像用的是官方綠，沒問題）。
 4. AI 模型已改成只用 Flash Lite（3.5 → 3.1），回覆約 1–2 秒。demo 前在正式站多問幾次確認沒有變慢；如果推薦品質不夠，再考慮把 3.6 Flash 加回 `web/lib/assistant.ts` 的 `MODEL_CHAIN` 最後面。
    - **已修（12/8）**：空回覆的原因是 thinking 偶爾想到約 575 tokens，把 600 的輸出上限吃光（`finishReason: MAX_TOKENS`）。已改成 `thinkingLevel: "minimal"`、上限 1200，實測 26 發全部正常、0.7–1.8 秒。
    - **demo 風險**：Gemini 免費額度是每個模型每分鐘 15 次。demo 時如果全班同時打，超過的會 429，先退到 3.1，再退到離線回覆（不會壞，只是回答變罐頭）。要避免就在 AI Studio 綁帳單升級，或 demo 時請大家輪流問。
