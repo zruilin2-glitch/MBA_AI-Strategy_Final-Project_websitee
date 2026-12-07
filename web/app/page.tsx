@@ -11,7 +11,8 @@ const crew = [
   { who: "cat" as const, pos: "Wildcard", title: "The cat", line: "Cats eat meat, so the lineup includes a protein-forward pick, not just crumbs from yours." },
 ];
 
-const never = ["Onion", "Garlic", "Grapes & raisins", "Xylitol", "Chocolate & cocoa", "Caffeine", "Macadamia"];
+// Order packs into three even lines on phones.
+const never = ["Chocolate & cocoa", "Onion", "Grapes & raisins", "Garlic", "Xylitol", "Caffeine", "Macadamia"];
 
 const faqs = [
   {
@@ -138,7 +139,7 @@ export default function Home() {
         <SectionHead n="04" title={<span id="promise-h">Never in the bag</span>} />
         <ul className="mt-12 flex flex-wrap gap-x-5 gap-y-2 md:gap-x-10">
           {never.map((w, i) => (
-            <li key={w} data-reveal style={{ "--i": i } as React.CSSProperties} className="display text-[clamp(2rem,5vw,4.5rem)] text-pine/85 line-through decoration-toast decoration-[5px]">
+            <li key={w} data-reveal style={{ "--i": i } as React.CSSProperties} className="display text-[7.2vw] text-pine/85 md:text-[clamp(2rem,5vw,4.5rem)] line-through decoration-toast decoration-[5px]">
               {w}
             </li>
           ))}
@@ -202,11 +203,11 @@ export default function Home() {
           <h2 className="display text-[clamp(3rem,7vw,4.5rem)] xl:text-[min(5.5vw,5.5rem)]" data-reveal>
             Get the family <span className="text-biscuit">together.</span>
           </h2>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/shop" className="press rounded-full bg-biscuit px-7 py-4 font-bold text-pine hover:bg-oat">
+          <div className="grid w-full grid-cols-2 gap-2 whitespace-nowrap text-center sm:flex sm:w-auto sm:gap-3">
+            <Link href="/shop" className="press rounded-full bg-biscuit px-4 py-4 font-bold text-pine hover:bg-oat sm:px-7">
               Shop the lineup
             </Link>
-            <AskButton className="press rounded-full border-2 border-oat/60 px-7 py-[14px] font-bold text-oat hover:bg-oat hover:text-pine">
+            <AskButton className="press rounded-full border-2 border-oat/60 px-4 py-[14px] font-bold text-oat hover:bg-oat hover:text-pine sm:px-7">
               Ask Huddle AI
             </AskButton>
           </div>
