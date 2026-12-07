@@ -1,0 +1,6 @@
+# Netlify settings when this folder lives in the HUDDLE repo as family/.
+# In Netlify: Base directory = family, Build command = (empty), Publish directory = family
+[build]
+  publish = "."
+  # Only deploy when something inside family/ changed, so website-only commits don't use deploy credits.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
