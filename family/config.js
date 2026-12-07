@@ -8,5 +8,5 @@
 //   SUPABASE_KEY  = the "publishable" key (starts with sb_publishable_) or the legacy "anon" key.
 // Never paste the secret / service_role key here: this file is public.
 
-export const SUPABASE_URL = "";
-export const SUPABASE_KEY = "";
+export const SUPABASE_URL = "https://dmwiolcpaliukvbuzwdk.supabase.co";
+export const SUPABASE_KEY = "sb_publishable_aUtpOqE9GkMmVsRLAevPuw_PA1H4yH3";
