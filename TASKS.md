@@ -13,7 +13,8 @@
 2. 組員補看 PR #2（先 merge 了），有問題開新 PR。
 3. logo 標語已改成「FOR THE WHOLE FAMILY」（`brand/logo/` 全部重出，舊檔已覆蓋），組員手上如果有舊的 crew 版 logo 請刪掉、重新從 repo 拿。待組內決定：包裝和聊天頭像上 logo 圖案換色是否違反「logo 不換色」。
 4. AI 模型已改成只用 Flash Lite（3.5 → 3.1），回覆約 1–2 秒。demo 前在正式站多問幾次確認沒有變慢；如果推薦品質不夠，再考慮把 3.6 Flash 加回 `web/lib/assistant.ts` 的 `MODEL_CHAIN` 最後面。
-   - **明天（12/8）先查**：正式站偶爾出現 `3.5-flash-lite empty`（回空內容），接著 3.1 又 10 秒逾時，使用者等 12.8 秒拿到離線罐頭回覆。查空回覆原因（看 Gemini 原始 response：只有 thought、被截斷，或 function call 的 picks 不合法），再決定要不要加重試或縮短逾時。Vercel log：`cd web && vercel logs huddlesnacks.vercel.app | grep fallback`。
+   - **已修（12/8）**：空回覆的原因是 thinking 偶爾想到約 575 tokens，把 600 的輸出上限吃光（`finishReason: MAX_TOKENS`）。已改成 `thinkingLevel: "minimal"`、上限 1200，實測 26 發全部正常、0.7–1.8 秒。
+   - **demo 風險**：Gemini 免費額度是每個模型每分鐘 15 次。demo 時如果全班同時打，超過的會 429，先退到 3.1，再退到離線回覆（不會壞，只是回答變罐頭）。要避免就在 AI Studio 綁帳單升級，或 demo 時請大家輪流問。
 5. Task 3 定案後改 `web/lib/products.ts`；Task 4 包裝出來後換掉 `web/components/Bag.tsx`。
 6. 12/14 demo 結束後撤銷 Gemini API key。
 
