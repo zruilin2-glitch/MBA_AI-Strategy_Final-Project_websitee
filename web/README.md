@@ -35,6 +35,8 @@ GEMINI_API_KEY=你的 key
 - Gemini 用 function calling（`recommend_products`）回傳推薦商品，前端顯示成卡片並附上「Add to cart」，**使用者按了才加入購物車**。
 - Fallback 順序：`gemini-3.5-flash-lite`（10 秒逾時）→ `3.1-flash-lite`（10 秒），全部失敗則改用離線回覆。
 - 2026-12-07 實測：只用 Flash Lite 後一次對話約 0.6–1.9 秒（之前用 3.8 / 3.6 Flash 要 8–17 秒，且 3.8 常回 503）。
+- thinking 設 `minimal`、`maxOutputTokens` 1200。用 `low` 加 600 上限時，約一成請求會把額度全花在 thinking，回傳空內容。
+- 免費額度每個模型每分鐘 15 次，超過回 429 並往下 fallback。
 
 ## 部署
 

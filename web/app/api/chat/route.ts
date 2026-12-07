@@ -17,7 +17,8 @@ async function callGemini(model: string, timeout: number, key: string, messages:
       // History is sent as plain text only, so no function-call parts (and thought signatures) need replaying.
       contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] })),
       tools: [TOOL],
-      generationConfig: { maxOutputTokens: 600, temperature: 0.7, thinkingConfig: { thinkingLevel: "low" } },
+      // "low" thinking sometimes spent ~575 tokens and hit the 600 cap, leaving an empty reply (MAX_TOKENS). Minimal thinking plus headroom fixes it.
+      generationConfig: { maxOutputTokens: 1200, temperature: 0.7, thinkingConfig: { thinkingLevel: "minimal" } },
     }),
   });
   if (!res.ok) throw new Error(`${model} ${res.status}`);
