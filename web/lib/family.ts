@@ -1,6 +1,7 @@
 // Hand-off between the site and the HUDDLE Family app, done with plain URL params:
 //   ?family=you,kid,dog,cat           who's at home (kinds only, no names)
 //   ?cart=flavor-c:family:2,flavor-b:snack   slug:variant[:qty], replaces the cart
+//   app side also takes ?order=HD-XXXX&bag=... (same format as cart) to save the order
 import type { CartLine } from "./cart";
 import { CREW_LABEL, getProduct, type Crew } from "./products";
 
@@ -46,7 +47,10 @@ export const saveFamily = (family: Crew[]) => {
   } catch {}
 };
 
-export const familyAppLink = (family: Crew[]) => `${FAMILY_APP_URL}?family=${family.join(",")}`;
+// The order rides along so the app can save it and offer Reorder later.
+export const familyAppLink = (family: Crew[], order?: { id: string; lines: CartLine[] }) =>
+  `${FAMILY_APP_URL}?family=${family.join(",")}` +
+  (order ? `&order=${order.id}&bag=${order.lines.map((l) => `${l.slug}:${l.variant}:${l.qty}`).join(",")}` : "");
 
 // "you, kids and dogs"
 export const listCrew = (family: Crew[]) =>
