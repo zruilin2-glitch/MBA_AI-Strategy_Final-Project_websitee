@@ -143,7 +143,7 @@ const cloud = {
       logs: logs.map((r) => ({ id: r.id, mid: r.member_id, date: r.date, kg: num(r.kg), cm: num(r.cm), note: r.note || "" })),
       events: events.map((r) => ({ id: r.id, mid: r.member_id, date: r.date, type: r.type, text: r.text })),
       photos: photos.map((r) => ({ id: r.id, mid: r.member_id, date: r.date, path: r.path, src: urls[r.path] || "" })),
-      orders: orders.map((r) => ({ id: r.id, date: r.created_at.slice(0, 10), items: r.items, total: num(r.total) })),
+      orders: orders.map((r) => ({ id: r.id, date: r.created_at.slice(0, 10), items: r.items, total: num(r.total), lines: r.lines || [] })),
     };
     if (!members.length && !localStorage.getItem("huddle-family-seeded")) {
       localStorage.setItem("huddle-family-seeded", "1");
@@ -229,7 +229,7 @@ const cloud = {
   async setUnit(u) { must(await sb.from("settings").upsert({ owner: me, unit: u })); S.unit = u; },
   async placeOrder(o) {
     must(await sb.from("orders").insert({ id: o.id, items: o.items, total: o.total, lines: o.lines }));
-    S.orders.push({ id: o.id, date: o.date, items: o.items, total: o.total });
+    S.orders.push({ id: o.id, date: o.date, items: o.items, total: o.total, lines: o.lines });
   },
 };
 

@@ -33,7 +33,18 @@ HUDDLE 零食的附屬 App：記錄家裡寵物、小孩和自己的健康（身
 - **示範模式**（`config.js` 留空）：資料存在瀏覽器 localStorage，打開就有範例家庭（Alex、Max、Luna、Mia），可以離線試玩。
 - **Supabase 模式**（填入 URL 和 key）：資料存在 Supabase，照片存在私人的 Storage bucket。第一次打開會自動放入範例家庭；Cover 分頁的「Sample family」可以清空重來。
 
-購物車只存在手機上；下單後的訂單紀錄會存到資料庫（Supabase 模式）。結帳不收錢、不寄信。
+購物車只存在手機上。**結帳改到官網**：按「Check out on HUDDLE」會帶著購物車和家庭組成跳到 huddlesnacks.vercel.app，在官網下單。
+
+## 跟官網串接（2026-12-08）
+
+兩邊只用網址參數溝通，不共用帳號或資料庫。官網端的說明在 `web/README.md`。
+
+| 方向 | 網址 | 效果 |
+| --- | --- | --- |
+| app → 官網 | `huddlesnacks.vercel.app/?cart=flavor-c:family:2&family=you,kid,dog` | 結帳、Reorder 用。官網購物車換成這些商品，Huddle AI 也知道家裡有誰 |
+| 官網 → app | `?family=you,kid,dog,cat` | 名單裡缺哪一種就新增一位（名字先叫 Me／Kid／Dog／Cat，可以再編輯） |
+| 官網 → app | `?order=HD-XXXX&bag=flavor-c:family:2` | 把官網的訂單存進 Orders，Shop 頁最上面出現「Your last bag / Reorder」 |
+| app 讀商品 | `huddlesnacks.vercel.app/products.json` | 開 app 時讀官網的商品資料；讀不到（離線）才用 `app.js` 裡的備用清單 |
 
 ---
 
