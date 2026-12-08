@@ -18,7 +18,7 @@ const read = () => {
 };
 
 // Hands the family picked here (pre-filled from the chat) to the HUDDLE Family app.
-function SaveFamily() {
+function SaveFamily({ order }: { order: Order | null }) {
   const saved = useSyncExternalStore(() => () => {}, loadFamily, () => null);
   const [picked, setPicked] = useState<Crew[] | null>(null);
   const family = picked ?? parseFamily(saved);
@@ -41,7 +41,7 @@ function SaveFamily() {
         ))}
       </div>
       {family.length ? (
-        <a href={familyAppLink(family)} className="press mt-6 inline-block rounded-full bg-green px-7 py-4 font-bold text-oat hover:bg-pine">
+        <a href={familyAppLink(family, order ?? undefined)} className="press mt-6 inline-block rounded-full bg-green px-7 py-4 font-bold text-oat hover:bg-pine">
           Open HUDDLE Family
         </a>
       ) : (
@@ -77,7 +77,7 @@ export default function OrderConfirmed() {
       ) : (
         <p className="mt-4 text-lg text-pine/80">No recent order found.</p>
       )}
-      {FAMILY_APP_URL && <SaveFamily />}
+      {FAMILY_APP_URL && <SaveFamily order={order} />}
       <p className="mt-6 max-w-[48ch] text-pine/70">This was a demo checkout. No payment was taken and nothing will ship.</p>
       <Link href="/" className="press mt-10 rounded-full bg-green px-7 py-4 font-bold text-oat hover:bg-pine">Back to home</Link>
     </section>
