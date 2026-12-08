@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ChatMsg, Pick } from "@/lib/assistant";
 import { useCart } from "@/lib/cart";
-import { getProduct, money } from "@/lib/products";
+import { listCrew, loadFamily, parseFamily, saveFamily, takeParam } from "@/lib/family";
+import { getProduct, money, type Crew } from "@/lib/products";
 import { Bag, Symbol } from "./Bag";
 import { CHAT_EVENT } from "./chat-bus";
 import { CheckIcon, CloseIcon, SendIcon } from "./icons";
@@ -13,7 +14,8 @@ type Msg = ChatMsg & { picks?: Pick[] };
 
 const STARTERS = {
   guest: ["I have a 6-year-old and a golden retriever", "Just me and two cats", "Two kids and a beagle"],
-  member: ["What should I get this time?", "Something new for Mia and Buddy", "Is a subscription worth it for me?"],
+  member: ["What should I get this time?", "Something new Luna can share", "Is a subscription worth it for me?"],
+  known: ["Pick a bag for my family", "Is a subscription worth it?"],
 };
 // Shown one by one while Gemini works (replies take ~8-17s). The last step holds until the reply lands.
 const THINKING = [
@@ -30,9 +32,14 @@ const GREETING: Record<"guest" | "member", Msg> = {
   },
   member: {
     role: "assistant",
-    text: "Welcome back, Alex. I can see your past orders for you, Mia and Buddy, so just ask what to grab next.",
+    text: "Welcome back, Alex. I can see your past orders for you, Mia, Max and Luna, so just ask what to grab next.",
   },
 };
+// Guest who already said who's at home (from the HUDDLE Family app or an earlier chat).
+const knownGreeting = (family: Crew[]): Msg => ({
+  role: "assistant",
+  text: `Hey, I'm Huddle AI. I've got your family down as ${listCrew(family)}. Want me to pick a bag everyone can share?`,
+});
 
 function PickCard({ pick }: { pick: Pick }) {
   const { add } = useCart();
@@ -81,6 +88,7 @@ export function ChatWidget() {
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [launching, setLaunching] = useState(false);
+  const [family, setFamily] = useState<Crew[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const { setOpen: setCartOpen, count } = useCart();
@@ -97,10 +105,14 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ member: mode === "member", messages: next.slice(1).map(({ role, text }) => ({ role, text })) }),
+        body: JSON.stringify({ member: mode === "member", family, messages: next.slice(1).map(({ role, text }) => ({ role, text })) }),
       });
       if (!res.ok) throw new Error();
       const data = await res.json();
+      if (mode === "guest" && data.household?.length) {
+        setFamily(data.household);
+        saveFamily(data.household);
+      }
       setMsgs((m) => [...m, { role: "assistant", text: data.text, picks: data.picks }]);
     } catch {
       setMsgs((m) => [...m, { role: "assistant", text: "Sorry, I lost the signal. Try that again?" }]);
@@ -108,6 +120,17 @@ export function ChatWidget() {
       setBusy(false);
     }
   }
+
+  // ?family= from the HUDDLE Family app wins over what an earlier chat saved.
+  useEffect(() => {
+    const linked = parseFamily(takeParam("family"));
+    if (linked.length) saveFamily(linked);
+    const known = parseFamily(loadFamily());
+    if (!known.length) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once
+    setFamily(known);
+    setMsgs((m) => (m.length === 1 && m[0] === GREETING.guest ? [knownGreeting(known)] : m));
+  }, []);
 
   const sendRef = useRef(send);
   useEffect(() => {
@@ -194,7 +217,7 @@ export function ChatWidget() {
                 onClick={() => {
                   if (m === mode || busy) return;
                   setMode(m);
-                  setMsgs([GREETING[m]]);
+                  setMsgs([m === "guest" && family.length ? knownGreeting(family) : GREETING[m]]);
                 }}
                 aria-pressed={mode === m}
                 className={`press rounded-full px-3 py-1.5 capitalize ${mode === m ? "bg-oat text-green" : "text-oat/80 hover:text-oat"}`}
@@ -240,7 +263,7 @@ export function ChatWidget() {
           )}
           {msgs.length === 1 && (
             <div className="flex flex-wrap gap-2 pt-1">
-              {STARTERS[mode].map((s) => (
+              {STARTERS[mode === "guest" && family.length ? "known" : mode].map((s) => (
                 <button key={s} onClick={() => send(s)} className="press rounded-full border border-green/40 px-3 py-1.5 text-left text-[13px] font-bold text-green hover:bg-green hover:text-oat">
                   {s}
                 </button>

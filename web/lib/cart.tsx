@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { parseCart, takeParam } from "./family";
 import { getProduct, SUBSCRIBE_DISCOUNT } from "./products";
 
 export type CartLine = { slug: string; variant: string; subscribe: boolean; qty: number };
@@ -35,9 +36,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
+      // A ?cart= link (e.g. checkout from the HUDDLE Family app) replaces whatever was in the cart.
+      const linked = parseCart(takeParam("cart"));
+      if (linked.length) {
+        localStorage.setItem(KEY, JSON.stringify(linked));
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once
+        setOpen(true);
+      }
       const raw = localStorage.getItem(KEY);
       // Drop lines whose product or variant no longer exists (e.g. after a catalog rename).
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from storage once
       if (raw) setLines((JSON.parse(raw) as CartLine[]).filter((l) => getProduct(l.slug)?.variants.some((v) => v.id === l.variant)));
     } catch {}
     setLoaded(true);

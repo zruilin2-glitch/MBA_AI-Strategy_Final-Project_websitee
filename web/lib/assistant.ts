@@ -1,8 +1,9 @@
-import { CREW_LABEL, products, money, SUBSCRIBE_DISCOUNT } from "./products";
+import { parseFamily } from "./family";
+import { CREW_LABEL, products, money, SUBSCRIBE_DISCOUNT, type Crew } from "./products";
 
 export type ChatMsg = { role: "user" | "assistant"; text: string };
 export type Pick = { slug: string; variant: string };
-export type ChatReply = { text: string; picks: Pick[]; model: string };
+export type ChatReply = { text: string; picks: Pick[]; model: string; household?: Crew[] };
 
 // [model, timeout ms]. Flash Lite only: picking from 5 products doesn't need a bigger model, and replies come back much faster.
 export const MODEL_CHAIN: [string, number][] = [
@@ -28,7 +29,7 @@ Language: always reply in the same language the customer writes in (e.g. Traditi
 Your job:
 1. Learn who is in the household: kids (and ages), dogs (and size), cats, and the customer. If you don't know yet, ask one short question at a time. Don't ask more than 2 questions before recommending.
 2. Recommend from the catalog only, matching the "for" tags to the household. If the household has several types of members or they can't decide, the Variety Pack is a good pick; for regular snackers, mention the Family Box.
-3. When you recommend, ALWAYS call the recommend_products tool with 1-3 picks (slug + variant id) and put your short explanation in its "message" field, in the customer's language. The website shows the picks as cards with an "Add to cart" button. The customer adds them; you never claim you already added anything.
+3. When you recommend, ALWAYS call the recommend_products tool with 1-3 picks (slug + variant id), the household kinds you know of, and put your short explanation in its "message" field, in the customer's language. The website shows the picks as cards with an "Add to cart" button. The customer adds them; you never claim you already added anything.
 
 Catalog (placeholder products, demo prices):
 ${catalog}
@@ -63,6 +64,11 @@ export const TOOL = {
               required: ["slug", "variant"],
             },
           },
+          household: {
+            type: "array",
+            description: "Who lives in the household as far as you know: you (the customer), kid, dog, cat. Saved so the customer can add their family to the HUDDLE Family app.",
+            items: { type: "string", enum: ["you", "kid", "dog", "cat"] },
+          },
         },
         required: ["message", "picks"],
       },
@@ -83,17 +89,22 @@ export function cleanPicks(raw: unknown): Pick[] {
 }
 
 // Used when GEMINI_API_KEY is missing (local dev, previews) or every model fails.
-export function mockReply(messages: ChatMsg[], member = false): ChatReply {
+export function mockReply(messages: ChatMsg[], member = false, family: Crew[] = []): ChatReply {
   const all = messages.filter((m) => m.role === "user").map((m) => m.text.toLowerCase()).join(" ");
   if (member)
     return {
       model: "mock",
-      picks: [{ slug: "flavor-c", variant: "family" }],
-      text: "Welcome back, Alex. Your last Flavor C order was a while ago, so Mia and Buddy are probably due for a refill. (Offline demo mode.)",
+      picks: [
+        { slug: "flavor-c", variant: "family" },
+        { slug: "flavor-b", variant: "family" },
+      ],
+      text: "Welcome back, Alex. Your last order was about a month ago, so Mia, Max and Luna are probably due for a refill. (Offline demo mode.)",
     };
   const zh = /[一-鿿]/.test(all);
   const has = (re: RegExp) => re.test(all);
-  const dog = has(/dog|puppy|狗/), cat = has(/cat|kitten|貓/), kid = has(/kid|child|son|daughter|baby|小孩|孩子|兒子|女兒/);
+  const dog = has(/dog|puppy|狗/) || family.includes("dog"),
+    cat = has(/cat|kitten|貓/) || family.includes("cat"),
+    kid = has(/kid|child|son|daughter|baby|小孩|孩子|兒子|女兒/) || family.includes("kid");
   const n = [dog, cat, kid].filter(Boolean).length;
   if (n === 0)
     return {
@@ -108,6 +119,7 @@ export function mockReply(messages: ChatMsg[], member = false): ChatReply {
   return {
     model: "mock",
     picks,
+    household: parseFamily(["you", kid && "kid", dog && "dog", cat && "cat"]),
     text: zh
       ? "照你家的組合，這個最適合大家一起吃。喜歡的話按下面的按鈕加入購物車（目前是離線示範模式）。"
       : "Based on your family, this is the one everyone can share. Tap below to add it to your cart. (Offline demo mode.)",

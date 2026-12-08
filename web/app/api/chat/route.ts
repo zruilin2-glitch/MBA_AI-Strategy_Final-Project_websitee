@@ -1,11 +1,13 @@
+import { parseFamily } from "@/lib/family";
 import { memberContext } from "@/lib/member";
+import { CREW_LABEL } from "@/lib/products";
 import { cleanPicks, MODEL_CHAIN, mockReply, SYSTEM_PROMPT, TOOL, type ChatMsg, type ChatReply } from "@/lib/assistant";
 
 export const maxDuration = 30; // sum of the chain's timeouts is 20s
 
 const MAX_TURNS = 16;
 
-type Part = { text?: string; thought?: boolean; functionCall?: { name: string; args?: { picks?: unknown; message?: string } } };
+type Part = { text?: string; thought?: boolean; functionCall?: { name: string; args?: { picks?: unknown; message?: string; household?: unknown } } };
 
 async function callGemini(model: string, timeout: number, key: string, messages: ChatMsg[], system: string): Promise<ChatReply> {
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -29,15 +31,18 @@ async function callGemini(model: string, timeout: number, key: string, messages:
   const picks = cleanPicks(call?.functionCall?.args?.picks);
   const reply = text || call?.functionCall?.args?.message?.trim() || "";
   if (!reply && !picks.length) throw new Error(`${model} empty`);
-  return { text: reply || "Here's what I'd grab for your family.", picks, model };
+  const household = parseFamily(call?.functionCall?.args?.household);
+  return { text: reply || "Here's what I'd grab for your family.", picks, model, household };
 }
 
 export async function POST(req: Request) {
   let messages: ChatMsg[] = [];
   let member = false;
+  let family: ReturnType<typeof parseFamily> = [];
   try {
     const body = await req.json();
     member = body?.member === true;
+    family = parseFamily(body?.family);
     messages = (Array.isArray(body?.messages) ? body.messages : [])
       .filter((m: ChatMsg) => (m?.role === "user" || m?.role === "assistant") && typeof m.text === "string" && m.text.trim())
       .slice(-MAX_TURNS)
@@ -49,8 +54,11 @@ export async function POST(req: Request) {
   if (!messages.length) return Response.json({ error: "No message" }, { status: 400 });
 
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return Response.json(mockReply(messages, member));
-  const system = member ? SYSTEM_PROMPT + memberContext(new Date().toISOString().slice(0, 10)) : SYSTEM_PROMPT;
+  if (!key) return Response.json(mockReply(messages, member, family));
+  const known = family.length
+    ? `\n\nThe customer already told us who's at home (from the HUDDLE Family app or an earlier chat): ${family.map((c) => CREW_LABEL[c]).join(", ")}. Don't ask who's at home again. Ask about ages or sizes only if it changes the pick.`
+    : "";
+  const system = member ? SYSTEM_PROMPT + memberContext(new Date().toISOString().slice(0, 10)) : SYSTEM_PROMPT + known;
 
   for (const [model, timeout] of MODEL_CHAIN) {
     try {
@@ -59,5 +67,5 @@ export async function POST(req: Request) {
       console.warn("[chat] fallback:", (e as Error).message);
     }
   }
-  return Response.json(mockReply(messages, member));
+  return Response.json(mockReply(messages, member, family));
 }

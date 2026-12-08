@@ -38,6 +38,19 @@ GEMINI_API_KEY=你的 key
 - thinking 設 `minimal`、`maxOutputTokens` 1200。用 `low` 加 600 上限時，約一成請求會把額度全花在 thinking，回傳空內容。
 - 免費額度每個模型每分鐘 15 次，超過回 429 並往下 fallback。
 
+## 跟 HUDDLE Family app 串接
+
+app 網址寫在 `lib/family.ts` 的 `FAMILY_APP_URL`。兩邊只用網址參數溝通，不共用帳號或資料庫：
+
+| 方向 | 網址 | 效果 |
+| --- | --- | --- |
+| app → 官網 | `/?cart=flavor-c:family:2,flavor-b:snack` | 取代購物車內容並打開購物車（`slug:variant[:數量]`） |
+| app → 官網 | `/?family=you,kid,dog,cat` | 存在瀏覽器，AI 打招呼時就知道家裡有誰、不再問 |
+| 官網 → app | `FAMILY_APP_URL?family=you,kid,dog` | 下單完成頁勾選家庭成員後按「Open HUDDLE Family」 |
+| app 讀商品 | `/products.json` | 從 `lib/products.ts` 產生，允許跨網域讀取 |
+
+參數讀完就從網址列拿掉，重新整理不會重複套用。AI 推薦時會一併回傳 `household`，存起來給下單完成頁預先勾選。
+
 ## 部署
 
 - **正式網址：https://huddlesnacks.vercel.app**（Vercel 專案 `huddle-web`，在 Rex 的帳號下）
