@@ -4,8 +4,9 @@
 
 | 日期 | 決策 | 理由 | 決定者 |
 | --- | --- | --- | --- |
+| 2026-12-08 | 官網和 HUDDLE Family app 用網址參數串接：`?cart=slug:variant[:qty]` 會取代官網購物車並打開、`?family=you,kid,dog,cat` 會讓 AI 不再問家裡有誰；AI 推薦時順便記下家庭組成，下單完成頁可以勾選後按「Open HUDDLE Family」帶到 app（https://mba-huddle-family.netlify.app/）；官網提供 `/products.json` 給 app 讀，商品只在 `web/lib/products.ts` 維護一份；demo 家庭統一為 Alex、Mia（6 歲）、Max（Lab mix）、Luna（貓），舊的 Buddy 取消 | 定位從單純電商改成平台：零食獲客、app 留存、Cover 擴張；先用最輕的方式串，不用共用帳號或資料庫，12/14 前做得完、demo 不容易壞 | Rex |
 | 2026-12-07 | AI 模型只用 Flash Lite：gemini-3.5-flash-lite → 3.1-flash-lite（各 10 秒逾時），全失敗才用離線回覆 | 任務只是從 5 個商品裡挑，小模型就夠；實測回覆從 8–17 秒降到約 1–2 秒，台上不用乾等 | Rex |
-| 2026-12-07 | Huddle AI 加 Guest / Member 切換：Member 是虛構 demo 會員 Alex（女兒 Mia 6 歲、黃金獵犬 Buddy，3 筆過去訂單，資料在 `web/lib/member.ts`），AI 會用購買紀錄推薦補貨或新口味；03 標題改成 Let our AI do the picking. | 對應老師提到 Walmart agent 會看歷史資料，台上可以先用訪客、再切會員做對比；資料只放 server 端、明確是假資料 | Rex |
+| 2026-12-07 | Huddle AI 加 Guest / Member 切換（家庭成員 → 已被 2026-12-08 統一 demo 家庭取代）：Member 是虛構 demo 會員 Alex（女兒 Mia 6 歲、黃金獵犬 Buddy，3 筆過去訂單，資料在 `web/lib/member.ts`），AI 會用購買紀錄推薦補貨或新口味；03 標題改成 Let our AI do the picking. | 對應老師提到 Walmart agent 會看歷史資料，台上可以先用訪客、再切會員做對比；資料只放 server 端、明確是假資料 | Rex |
 | 2026-12-07 | 首頁縮短：「Never in the bag」拿掉 Alcohol（網站列 7 項，完整禁用清單仍以 `docs/brief.md` 為準）；結尾標題改一到兩行；導覽列購物車 icon 從袋子改成購物車 | 首頁滑起來太長；Alcohol 零食本來就不會加，資訊量最低；袋子 icon 看起來像垃圾桶 | Rex |
 | 2026-12-07 | logo 標語改成「FOR THE WHOLE FAMILY」，所有含標語的 logo（SVG/PNG）、品牌指南海報、文件裡的標語一起換掉，舊的 crew 版直接覆蓋不保留；Huddle AI 等待時顯示思考步驟（Reading your message... 等），範例問題全改英文 | 跟網站的 family 文案統一；Gemini 回覆要 8–17 秒，乾等太久；網站對外一律英文 | Rex |
 | 2026-12-07 | 網站文案把 crew 改成 family（Crew bag → Family bag、Crew Box → Family Box，網址 `/shop/family-box`）；logo 內建的標語「FOR THE WHOLE CREW」暫時不動（→ 已被 2026-12-07 logo 標語改 family 取代） | family 比 crew 更有親切感；logo 標語要不要改另外討論 | Rex |

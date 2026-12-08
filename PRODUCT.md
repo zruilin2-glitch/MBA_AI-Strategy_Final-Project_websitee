@@ -19,11 +19,13 @@ Next.js（App Router）+ Tailwind，程式碼在 `web/`，部署在 Vercel。AI 
 
 ## Product Purpose
 
-HUDDLE 的電商 demo 網站：首頁 → 商品列表 → 商品頁 → 購物車 → 假結帳 → 下單完成，可以完整點過一輪。右下角的 AI 客服問清楚家裡有誰之後推薦口味，使用者按下按鈕才加入購物車。成功的標準：台上能現場走完「跟 AI 聊天 → 拿到推薦 → 加入購物車 → 下單」。
+HUDDLE 是平台，不只是電商：官網負責賣零食（獲客），HUDDLE Family app（另一個 repo 資料夾 `family/`，馬哥負責）負責記錄家庭成員與健康紀錄、提醒補貨（留存），之後延伸到 Cover 保險（擴張，目前只是願景）。兩邊用網址參數互相帶家庭組成和購物車，見 `docs/decisions.md` 2026-12-08。
+
+官網是 HUDDLE 的電商 demo：首頁 → 商品列表 → 商品頁 → 購物車 → 假結帳 → 下單完成，可以完整點過一輪。右下角的 AI 客服問清楚家裡有誰之後推薦口味，使用者按下按鈕才加入購物車。成功的標準：台上能現場走完「跟 AI 聊天 → 拿到推薦 → 加入購物車 → 下單」。
 
 ## Positioning
 
-一包零食，人、小孩、狗、貓都能吃（all-in-one）。由 AI 依家庭成員推薦口味。
+一包零食，人、小孩、狗、貓都能吃（all-in-one）。由 AI 依家庭成員推薦口味。家庭資料留在 HUDDLE Family，讓下一次購買更快。
 
 ## Capabilities and Constraints
 

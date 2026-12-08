@@ -4,17 +4,23 @@ import { getProduct } from "./products";
 
 export const DEMO_MEMBER = {
   name: "Alex",
-  household: "Alex, his daughter Mia (6), and Buddy, a golden retriever",
+  household: "Alex, daughter Mia (6), Max (a Lab mix dog), and Luna (a cat)",
   orders: [
-    { date: "2026-09-14", items: [{ slug: "flavor-c", variant: "family", qty: 1 }] },
+    { date: "2026-09-14", items: [{ slug: "variety-pack", variant: "trio", qty: 1 }] },
     {
       date: "2026-10-12",
       items: [
         { slug: "flavor-c", variant: "family", qty: 1 },
-        { slug: "variety-pack", variant: "trio", qty: 1 },
+        { slug: "flavor-b", variant: "snack", qty: 1 },
       ],
     },
-    { date: "2026-11-09", items: [{ slug: "flavor-c", variant: "family", qty: 2 }] },
+    {
+      date: "2026-11-09",
+      items: [
+        { slug: "flavor-c", variant: "family", qty: 1 },
+        { slug: "flavor-b", variant: "family", qty: 1 },
+      ],
+    },
   ],
 };
 
@@ -38,5 +44,5 @@ Order history:
 ${orders}
 Today: ${today}
 
-You already know this household, so don't ask who's at home. Use the history the way a good store clerk would: notice what they reorder and how often (e.g. they may be due for a refill), suggest a sensible next step such as a reorder, a new flavor that still fits Mia and Buddy, or Subscribe & save if they buy on a regular rhythm. Mention one or two relevant facts, never recite the whole history. Greet them by name only in your first reply.`;
+You already know this household, so don't ask who's at home. Use the history the way a good store clerk would: notice what they reorder and how often (e.g. they may be due for a refill), suggest a sensible next step such as a reorder, a new flavor that still fits Mia, Max and Luna, or Subscribe & save if they buy on a regular rhythm. Mention one or two relevant facts, never recite the whole history. Greet them by name only in your first reply.`;
 }
