@@ -13,15 +13,15 @@ const glyph = (kind) => `<svg viewBox="71 34 250 250" aria-hidden="true"><g fill
 const KIND = { dog: "Dog", cat: "Cat", kid: "Kid", you: "You" };
 
 /* ---------- catalog ---------- */
-// Fallback copy of web/lib/products.ts (Dec 10). At boot it is replaced by the website's /products.json,
+// Fallback copy of web/lib/products.ts (Dec 10, first photo only). At boot it is replaced by the website's /products.json,
 // so products are edited in web/lib/products.ts only. This copy is only used offline.
 let PRODUCTS = [
-  {"slug": "variety-pack", "name": "Variety Pack", "number": "05", "tagline": "All four flavors. Let the family vote.", "crew": ["you", "kid", "dog", "cat"], "color": "green", "variants": [{"id": "four", "label": "4 snack bags", "price": 30}], "sub": false, "featured": 0},
-  {"slug": "roasted-chicken", "name": "Roasted Chicken", "number": "01", "tagline": "Chicken and pumpkin, the everyday pick for everyone.", "crew": ["you", "kid", "dog", "cat"], "color": "biscuit", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 1},
-  {"slug": "savory-beef", "name": "Savory Beef", "number": "02", "tagline": "Dog edition. Grass-fed beef with carrot.", "crew": ["you", "kid", "dog", "cat"], "color": "toast", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 2},
-  {"slug": "catnip-crunch", "name": "Catnip Crunch", "number": "03", "tagline": "Cat edition. Chicken with a pinch of organic catnip.", "crew": ["you", "dog", "cat"], "color": "green", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 3},
-  {"slug": "wild-salmon", "name": "Wild Salmon", "number": "04", "tagline": "Wild-caught salmon that cats and kids both go for.", "crew": ["you", "kid", "dog", "cat"], "color": "sage", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 4},
-  {"slug": "family-box", "name": "Family Box", "number": "06", "tagline": "Monthly box, mixed to your household.", "crew": ["you", "kid", "dog", "cat"], "color": "pine", "variants": [{"id": "monthly", "label": "4 family bags / month", "price": 48}], "sub": false, "featured": 5}
+  {"slug": "variety-pack", "name": "Variety Pack", "number": "05", "tagline": "All four flavors. Let the family vote.", "crew": ["you", "kid", "dog", "cat"], "color": "green", "variants": [{"id": "four", "label": "4 snack bags", "price": 30}], "sub": false, "featured": 0, "photos": [{"src": "/products/variety-pack/front.webp", "alt": "All four HUDDLE flavors, torn open"}]},
+  {"slug": "roasted-chicken", "name": "Roasted Chicken", "number": "01", "tagline": "Chicken and pumpkin, the everyday pick for everyone.", "crew": ["you", "kid", "dog", "cat"], "color": "biscuit", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 1, "photos": [{"src": "/products/roasted-chicken/front.webp", "alt": "Roasted Chicken bag, front"}]},
+  {"slug": "savory-beef", "name": "Savory Beef", "number": "02", "tagline": "Dog edition. Grass-fed beef with carrot.", "crew": ["you", "kid", "dog", "cat"], "color": "toast", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 2, "photos": [{"src": "/products/savory-beef/front.webp", "alt": "Savory Beef bag, front"}]},
+  {"slug": "catnip-crunch", "name": "Catnip Crunch", "number": "03", "tagline": "Cat edition. Chicken with a pinch of organic catnip.", "crew": ["you", "dog", "cat"], "color": "green", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 3, "photos": [{"src": "/products/catnip-crunch/front.webp", "alt": "Catnip Crunch bag, front"}]},
+  {"slug": "wild-salmon", "name": "Wild Salmon", "number": "04", "tagline": "Wild-caught salmon that cats and kids both go for.", "crew": ["you", "kid", "dog", "cat"], "color": "sage", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 4, "photos": [{"src": "/products/wild-salmon/front.webp", "alt": "Wild Salmon bag, front"}]},
+  {"slug": "family-box", "name": "Family Box", "number": "06", "tagline": "Monthly box, mixed to your household.", "crew": ["you", "kid", "dog", "cat"], "color": "pine", "variants": [{"id": "monthly", "label": "4 family bags / month", "price": 48}], "sub": false, "featured": 5, "photos": [{"src": "/products/family-box/front.webp", "alt": "Four HUDDLE family bags, torn open"}]}
 ];
 const CREWL = { you: "You", kid: "Kids", dog: "Dogs", cat: "Cats" };
 const SUB_OFF = 0.1, FREE_SHIP = 35, SHIP = 5;
@@ -43,6 +43,15 @@ async function loadCatalog() {
 const BAGC = { sage: ["var(--sage)", "var(--pine)", "var(--green)"], biscuit: ["var(--biscuit)", "var(--pine)", "var(--toast)"], toast: ["var(--toast)", "var(--oat)", "var(--pine)"], green: ["var(--green)", "var(--oat)", "var(--biscuit)"], pine: ["var(--pine)", "var(--oat)", "var(--sage)"] };
 const TILE = { sage: "rgb(168 188 156/.35)", biscuit: "rgb(227 199 154/.45)", toast: "rgb(154 110 66/.2)", green: "rgb(47 93 58/.15)", pine: "rgb(30 59 39/.12)" };
 const bag = (p) => { const [b, i, n] = BAGC[p.color] || BAGC.sage; return `<svg viewBox="0 0 200 260" role="img" aria-label="${esc(p.name)} bag"><path d="M36 22h128l-4 18H40z" fill="${n}"/><path d="M40 22 46 12l6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10" fill="none" stroke="${n}" stroke-width="3" stroke-linejoin="round"/><path d="M40 40h120c10 70 14 140 12 196a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12c-2-56 2-126 12-196Z" fill="${b}"/><svg x="62" y="52" width="76" height="76" viewBox="71 34 250 250"><use href="#paw" fill="${i}"/></svg><text x="100" y="178" text-anchor="middle" fill="${i}" style="font:700 46px 'Barlow Condensed','Arial Narrow',sans-serif">${esc(p.number)}</text><text x="100" y="210" text-anchor="middle" fill="${i}" style="font:700 17px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase">${esc(p.name)}</text><rect x="54" y="222" width="92" height="3" rx="1.5" fill="${n}"/></svg>`; };
+// Product picture: the website's first photo (from /products.json), drawn bag underneath as the fallback.
+const photoUrl = (p, i = 0) => {
+  const src = p.photos && p.photos[i] && p.photos[i].src;
+  if (typeof src !== "string") return "";
+  if (/^\/[\w\-./]+\.(webp|png|jpe?g|avif)$/i.test(src)) return SITE + src;
+  if (/^https:\/\/[^\s"'<>]+$/.test(src)) return src;
+  return "";
+};
+const pic = (p) => { const u = photoUrl(p); return bag(p) + (u ? `<img class="ph" src="${esc(u)}" alt="${esc(p.photos[0].alt || p.name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ""); };
 
 /* ---------- helpers ---------- */
 const $ = (s) => document.querySelector(s);
@@ -189,7 +198,7 @@ function renderShop() {
   if (shopMode === "bag") return renderBag();
   const list = shopMode === "fits" ? PRODUCTS.filter(fits) : PRODUCTS;
   $("#shopArea").innerHTML = reorderCard() + (shopMode === "fits" && kinds().length ? `<p class="note" style="margin:0 0 16px">Picked for a family with ${kinds().map((k) => CREWL[k].toLowerCase()).join(", ")}. Everyone on your roster can share these.</p>` : "") +
-    (list.length ? `<div class="grid">${list.map((p) => `<article class="prod"><button class="tile press" style="background:${TILE[p.color]}" data-pick="${p.slug}" aria-label="Choose options for ${esc(p.name)}"><span class="size">${esc(p.variants[0].label)}</span>${bag(p)}</button>
+    (list.length ? `<div class="grid">${list.map((p) => `<article class="prod"><button class="tile press" style="background:${TILE[p.color]}" data-pick="${p.slug}" aria-label="Choose options for ${esc(p.name)}"><span class="size">${esc(p.variants[0].label)}</span>${pic(p)}</button>
   <h3 class="d">${esc(p.name)}</h3><p>${esc(p.tagline)}</p><div class="crew">${p.crew.map((c) => `<span class="chip">${CREWL[c]}</span>`).join("")}</div>${fits(p) ? '<span class="fits">Fits your whole family</span>' : ""}
   <div class="row"><span class="price num">${p.variants.length > 1 ? "from " : ""}${money(Math.min(...p.variants.map((v) => v.price)))}</span><button class="add-btn press ${added[p.slug] ? "ok" : ""}" data-quick="${p.slug}" aria-label="Add ${esc(p.name)} to bag">${added[p.slug] ? "✓" : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div></article>`).join("")}</div>`
       : `<div class="empty"><p class="d">No perfect match.</p><p>Nothing covers every kind of member on your roster yet. Try All flavors.</p></div>`);
@@ -198,7 +207,7 @@ function renderBag() {
   if (!L.cart.length) { $("#shopArea").innerHTML = `<div class="empty"><p class="d">Empty bench.</p><p>Your bag is waiting for its first snack.</p><button class="pill p1" data-shop="all">Browse flavors</button></div>`; return; }
   const sub = subtotal(), left = Math.max(0, FREE_SHIP - sub), ship = sub >= FREE_SHIP ? 0 : SHIP;
   $("#shopArea").innerHTML = `<div class="card" style="margin-bottom:14px"><span style="font-size:14px">${left ? `<b class="num">${money(left)}</b> away from free shipping` : "<b>Free shipping unlocked.</b>"}</span><div class="bar"><i style="width:${Math.min(100, (sub / FREE_SHIP) * 100)}%"></i></div></div>
-  ${L.cart.map((c, i) => { const { p, v, unit } = lineOf(c); return `<div class="bagline"><div class="th" style="background:${TILE[p.color]}">${bag(p)}</div><div><b>${esc(p.name)}</b><span>${esc(v.label)}${c.sub ? " · Subscribe, 10% off" : ""}</span><br><span class="num" style="color:var(--num);font-weight:700">${money(unit * c.qty)}</span></div>
+  ${L.cart.map((c, i) => { const { p, v, unit } = lineOf(c); return `<div class="bagline"><div class="th" style="background:${TILE[p.color]}">${pic(p)}</div><div><b>${esc(p.name)}</b><span>${esc(v.label)}${c.sub ? " · Subscribe, 10% off" : ""}</span><br><span class="num" style="color:var(--num);font-weight:700">${money(unit * c.qty)}</span></div>
   <div class="qty"><button data-q="${i}" data-d="-1" aria-label="One less ${esc(p.name)}">−</button><output>${c.qty}</output><button data-q="${i}" data-d="1" aria-label="One more ${esc(p.name)}">+</button></div></div>`; }).join("")}
   <div class="sum"><div><span>Subtotal</span><span class="num">${money(sub)}</span></div><div><span>Shipping</span><span class="num">${ship ? money(ship) : "Free"}</span></div><div class="tot"><span>Total</span><span class="num">${money(sub + ship)}</span></div></div>
   <button class="pill p1 full press" data-act="checkout">Check out on HUDDLE / <span class="num">${money(sub + ship)}</span></button>
@@ -265,7 +274,12 @@ function memberSheet(id) {
 }
 function pickSheet(slug) {
   const p = PRODUCTS.find((x) => x.slug === slug);
-  openSheet(`<h2 class="d" id="sheetTitle">${esc(p.name)}</h2><div style="display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin-bottom:16px"><div class="tile" style="background:${TILE[p.color]};cursor:default">${bag(p)}</div><p style="margin:0;color:var(--soft);font-size:15px">${esc(p.tagline)}</p></div>
+  // every real photo from the website (front, torn open, ingredients, at home, back); drawn bag if there are none
+  const shots = (p.photos || []).map((ph, i) => ({ u: photoUrl(p, i), alt: ph.alt || p.name })).filter((x) => x.u);
+  const gallery = shots.length
+    ? `<div class="gallery" tabindex="0" aria-label="${esc(p.name)} photos, swipe for more">${shots.map((x) => `<img src="${esc(x.u)}" alt="${esc(x.alt)}" loading="lazy" decoding="async" onerror="this.remove()">`).join("")}</div>${shots.length > 1 ? `<p class="note" style="margin:6px 0 12px;text-align:center">${shots.length} photos · swipe</p>` : ""}`
+    : `<div class="tile" style="background:${TILE[p.color]};cursor:default;width:120px;margin-bottom:12px">${bag(p)}</div>`;
+  openSheet(`<h2 class="d" id="sheetTitle">${esc(p.name)}</h2>${gallery}<p style="margin:0 0 16px;color:var(--soft);font-size:15px">${esc(p.tagline)}</p>
   <form id="fPick" data-slug="${slug}"><div class="f"><span class="lab" id="vl">Size</span><div role="radiogroup" aria-labelledby="vl" style="display:grid;gap:8px">${p.variants.map((v, i) => `<label class="opt vopt"><input type="radio" name="vid" value="${v.id}" ${i ? "" : "checked"}><span>${esc(v.label)}<b class="num">${money(v.price)}</b></span></label>`).join("")}</div></div>
   ${p.sub ? `<label class="toggle"><span><b>Subscribe and save 10%</b><br><span style="font-size:13px;color:var(--soft)">Demo only. Skip or cancel anytime.</span></span><input type="checkbox" name="sub"></label>` : ""}
   <button class="pill p1 full press">Add to bag</button></form>`);
