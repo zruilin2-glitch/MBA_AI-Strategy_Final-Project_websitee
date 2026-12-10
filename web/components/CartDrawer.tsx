@@ -84,8 +84,8 @@ export function CartDrawer() {
             const v = p.variants.find((x) => x.id === l.variant);
             return (
               <li key={`${l.slug}-${l.variant}-${l.subscribe}`} className="flex gap-4 rounded-3xl bg-white/60 p-3">
-                <div className="grid h-24 w-20 shrink-0 place-items-center rounded-2xl bg-oat">
-                  <Bag product={p} className="h-20" />
+                <div className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-oat">
+                  <Bag product={p} className="h-full w-full" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex justify-between gap-2">

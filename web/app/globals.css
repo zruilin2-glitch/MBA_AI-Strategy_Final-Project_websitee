@@ -193,3 +193,7 @@ body {
   .reveal-ready [data-reveal] { transform: none; transition: opacity 300ms ease; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+@keyframes fade {
+  from { opacity: 0; }
+}

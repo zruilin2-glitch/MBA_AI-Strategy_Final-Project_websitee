@@ -26,7 +26,7 @@ GEMINI_API_KEY=你的 key
 | AI 的個性、規則、模型順序 | `lib/assistant.ts` |
 | 首頁文案 | `app/page.tsx` |
 | 顏色、字體、動畫 | `app/globals.css`（顏色要跟 `brand/tokens.css` 一致，不要自己加色） |
-| 包裝 placeholder | `components/Bag.tsx`（Task 4 包裝出來後換成圖片） |
+| 商品照片 | `public/products/<slug>/`（webp，從產品組 Drive 資料夾壓縮；`products.ts` 的 `photos` 第一張是卡片和縮圖） |
 | Logo | `public/brand/`（從 `brand/logo/` 複製過來；Vercel 只上傳 `web/`，所以要放一份在這裡） |
 
 ## AI 導購怎麼運作
@@ -44,9 +44,9 @@ app 網址寫在 `lib/family.ts` 的 `FAMILY_APP_URL`。兩邊只用網址參數
 
 | 方向 | 網址 | 效果 |
 | --- | --- | --- |
-| app → 官網 | `/?cart=flavor-c:family:2,flavor-b:snack` | 取代購物車內容並打開購物車（`slug:variant[:數量]`） |
+| app → 官網 | `/?cart=roasted-chicken:family:2,wild-salmon:snack` | 取代購物車內容並打開購物車（`slug:variant[:數量]`） |
 | app → 官網 | `/?family=you,kid,dog,cat` | 存在瀏覽器，AI 打招呼時就知道家裡有誰、不再問 |
-| 官網 → app | `FAMILY_APP_URL?family=you,kid,dog&order=HD-XXXX&bag=flavor-c:family:2` | 下單完成頁勾選家庭成員後按「Open HUDDLE Family」；app 會存下這筆訂單，Shop 頁可以 Reorder（app 端在 PR #17，待馬哥 merge） |
+| 官網 → app | `FAMILY_APP_URL?family=you,kid,dog&order=HD-XXXX&bag=roasted-chicken:family:2` | 下單完成頁勾選家庭成員後按「Open HUDDLE Family」；app 會存下這筆訂單，Shop 頁可以 Reorder |
 | app 讀商品 | `/products.json` | 從 `lib/products.ts` 產生，允許跨網域讀取 |
 
 參數讀完就從網址列拿掉，重新整理不會重複套用。AI 推薦時會一併回傳 `household`，存起來給下單完成頁預先勾選。

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, products } from "@/lib/products";
-import { Bag } from "@/components/Bag";
 import { ChevronIcon } from "@/components/icons";
 import { ProductCard } from "@/components/ui";
 import { BuyBox } from "./BuyBox";
+import { Gallery } from "./Gallery";
 
 // Every slug is prerendered from local data, so a blocking (non-streamed) route is fine.
 export const instant = false;
@@ -20,8 +20,6 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">): P
   return p ? { title: p.name, description: p.tagline } : {};
 }
 
-const tile = { sage: "bg-sage/35", biscuit: "bg-biscuit/45", toast: "bg-toast/20", green: "bg-green/15", pine: "bg-pine/12" };
-
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   const { slug } = await params;
   const p = getProduct(slug);
@@ -29,8 +27,11 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
   const others = products.filter((x) => x.slug !== p.slug).slice(0, 3);
 
   const details = [
-    { t: "Ingredients", d: "Coming soon. The final recipe follows our never-in-the-bag list, which rules out onion, garlic, grapes or raisins, xylitol, chocolate or cocoa, caffeine, macadamia, or alcohol." },
-    { t: "Servings", d: "Coming soon, with separate lines for adults, kids, dogs by weight, and cats. Ask your vet about anything specific to your pet." },
+    {
+      t: "Ingredients",
+      d: `${p.ingredients ?? "Each bag lists its own ingredients. Open any flavor to see them."} Never in the bag: onion, garlic, grapes or raisins, xylitol, chocolate or cocoa, caffeine, macadamia, or alcohol.`,
+    },
+    { t: "Who can snack", d: `${p.serving ?? "Catnip Crunch is not for kids. Every other flavor is for the whole family."} Ask your vet about anything specific to your pet.` },
     { t: "Shipping & returns", d: "This is a demo store, so nothing ships. In the real version, shipping is free over $35." },
   ];
 
@@ -42,10 +43,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[slug]">)
         <span className="font-bold">{p.name}</span>
       </nav>
       <section className="wrap grid gap-10 pb-20 pt-6 lg:grid-cols-12 lg:gap-14">
-        <div className={`grid aspect-square place-items-center rounded-[32px] lg:sticky lg:top-24 lg:col-span-7 lg:self-start ${tile[p.color]}`}>
-          <Bag product={p} className="h-[70%]" />
-          <span className="sr-only">Packaging is a placeholder until final design.</span>
-        </div>
+        <Gallery photos={p.photos} />
         <div className="lg:col-span-5">
           <h1 className="display text-[clamp(3.25rem,6vw,5.5rem)] text-green">{p.name}</h1>
           <p className="mt-3 text-xl font-bold">{p.tagline}</p>

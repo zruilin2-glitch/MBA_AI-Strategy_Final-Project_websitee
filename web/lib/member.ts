@@ -6,19 +6,19 @@ export const DEMO_MEMBER = {
   name: "Alex",
   household: "Alex, daughter Mia (6), Max (a Lab mix dog), and Luna (a cat)",
   orders: [
-    { date: "2026-09-14", items: [{ slug: "variety-pack", variant: "trio", qty: 1 }] },
+    { date: "2026-09-14", items: [{ slug: "variety-pack", variant: "four", qty: 1 }] },
     {
       date: "2026-10-12",
       items: [
-        { slug: "flavor-c", variant: "family", qty: 1 },
-        { slug: "flavor-b", variant: "snack", qty: 1 },
+        { slug: "roasted-chicken", variant: "family", qty: 1 },
+        { slug: "wild-salmon", variant: "snack", qty: 1 },
       ],
     },
     {
       date: "2026-11-09",
       items: [
-        { slug: "flavor-c", variant: "family", qty: 1 },
-        { slug: "flavor-b", variant: "family", qty: 1 },
+        { slug: "roasted-chicken", variant: "family", qty: 1 },
+        { slug: "wild-salmon", variant: "family", qty: 1 },
       ],
     },
   ],

@@ -1,6 +1,6 @@
 // Hand-off between the site and the HUDDLE Family app, done with plain URL params:
 //   ?family=you,kid,dog,cat           who's at home (kinds only, no names)
-//   ?cart=flavor-c:family:2,flavor-b:snack   slug:variant[:qty], replaces the cart
+//   ?cart=roasted-chicken:family:2,wild-salmon:snack   slug:variant[:qty], replaces the cart
 //   app side also takes ?order=HD-XXXX&bag=... (same format as cart) to save the order
 import type { CartLine } from "./cart";
 import { CREW_LABEL, getProduct, type Crew } from "./products";
