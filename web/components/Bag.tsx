@@ -1,36 +1,10 @@
+import Image from "next/image";
 import type { Product } from "@/lib/products";
 
-// Placeholder packaging drawn from brand colors until Task 4 packaging lands.
-const fills: Record<Product["color"], { bag: string; ink: string; band: string }> = {
-  sage: { bag: "var(--color-sage)", ink: "var(--color-pine)", band: "var(--color-green)" },
-  biscuit: { bag: "var(--color-biscuit)", ink: "var(--color-pine)", band: "var(--color-toast)" },
-  toast: { bag: "var(--color-toast)", ink: "var(--color-oat)", band: "var(--color-pine)" },
-  green: { bag: "var(--color-green)", ink: "var(--color-oat)", band: "var(--color-biscuit)" },
-  pine: { bag: "var(--color-pine)", ink: "var(--color-oat)", band: "var(--color-sage)" },
-};
-
-export function Bag({ product, className }: { product: Product; className?: string }) {
-  const f = fills[product.color];
-  return (
-    <svg viewBox="0 0 200 260" className={className} role="img" aria-label={`${product.name} bag (placeholder)`}>
-      {/* crimped top */}
-      <path d="M36 22h128l-4 18H40z" fill={f.band} />
-      <path d="M40 22 46 12l6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10" fill="none" stroke={f.band} strokeWidth="3" strokeLinejoin="round" />
-      {/* pouch body */}
-      <path d="M40 40h120c10 70 14 140 12 196a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12c-2-56 2-126 12-196Z" fill={f.bag} />
-      {/* official symbol geometry (brand/logo/huddle-symbol.svg), recolored only to the bag's ink */}
-      <svg x="62" y="52" width="76" height="76" viewBox="71 34 250 250">
-        <Symbol fill={f.ink} />
-      </svg>
-      <text x="100" y="178" textAnchor="middle" fill={f.ink} style={{ font: "700 46px var(--font-barlow)", letterSpacing: "0.02em" }}>
-        {product.number}
-      </text>
-      <text x="100" y="210" textAnchor="middle" fill={f.ink} style={{ font: "700 17px var(--font-barlow)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-        {product.name}
-      </text>
-      <rect x="54" y="222" width="92" height="3" rx="1.5" fill={f.band} />
-    </svg>
-  );
+// Product photo (first entry of product.photos). Size and fit come from className.
+export function Bag({ product, className = "", sizes = "96px" }: { product: Product; className?: string; sizes?: string }) {
+  const ph = product.photos[0];
+  return <Image src={ph.src} alt={ph.alt} width={1400} height={1400} sizes={sizes} className={`object-cover ${className}`} />;
 }
 
 /* Exact paths from brand/logo/huddle-symbol.svg (viewBox 71 34 250 250). */

@@ -40,22 +40,14 @@ export function CrewChips({ crew, light }: { crew: Product["crew"]; light?: bool
   );
 }
 
-const tile: Record<Product["color"], string> = {
-  sage: "bg-sage/35",
-  biscuit: "bg-biscuit/45",
-  toast: "bg-toast/20",
-  green: "bg-green/15",
-  pine: "bg-pine/12",
-};
-
 export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   const { add } = useCart();
   const [added, setAdded] = useState(false);
   const v = p.variants[0];
   return (
     <article className="group flex h-full flex-col" data-reveal style={{ "--i": i } as React.CSSProperties}>
-      <Link href={`/shop/${p.slug}`} className={`relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[28px] ${tile[p.color]}`}>
-        <Bag product={p} className="h-[72%] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-2 group-hover:-rotate-2" />
+      <Link href={`/shop/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-[#f6f1e7]">
+        <Bag product={p} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 78vw" className="h-full w-full transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
         <span className="absolute left-4 top-4 rounded-full bg-oat px-3 py-1 text-xs font-bold">{p.variants.length > 1 ? `${p.variants.length} sizes` : v.label}</span>
       </Link>
       <div className="flex flex-1 flex-col gap-2 px-1 pt-4">

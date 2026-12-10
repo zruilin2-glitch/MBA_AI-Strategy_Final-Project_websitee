@@ -17,7 +17,7 @@ const never = ["Chocolate & cocoa", "Onion", "Grapes & raisins", "Garlic", "Xyli
 const faqs = [
   {
     q: "Can my dog or cat really eat from the same bag?",
-    a: "That's the whole idea. Every recipe is built around the ingredients that are risky for pets (the never-in-the-bag list), and seasoning for humans comes in a separate pack. Recipes are still in development, so for anything specific to your pet, check with your vet.",
+    a: "That's the whole idea. Every recipe is built around the ingredients that are risky for pets (the never-in-the-bag list), and seasoning for humans comes in a separate pack. For anything specific to your pet, check with your vet.",
   },
   {
     q: "How does Huddle AI choose a flavor?",
@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     q: "What's in each flavor?",
-    a: "Recipes and ingredient lists are coming soon. We'd rather show nothing than show numbers we haven't verified.",
+    a: "Every bag lists its full ingredients on the back, and so does each flavor page. All four are no added salt, gluten-free, and human-grade. Catnip Crunch is the one flavor that is not for kids.",
   },
   {
     q: "How does Subscribe & save work?",
@@ -117,10 +117,10 @@ export default function Home() {
             <div className="space-y-3 rounded-[28px] bg-pine/45 p-5 md:p-7">
               <p className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-lg bg-biscuit px-4 py-2.5 text-pine">I&apos;ve got a 6-year-old and a golden retriever.</p>
               <p className="w-fit max-w-[85%] rounded-3xl rounded-bl-lg bg-oat px-4 py-2.5 text-pine">
-                Nice family. Flavor C is built for kids and dogs, so grab the family bag and nobody runs out.
+                Nice family. Roasted Chicken works for kids and dogs alike, so grab the family bag and nobody runs out.
               </p>
               <div className="flex items-center justify-between gap-3 rounded-2xl bg-oat p-3 text-pine">
-                <span className="font-bold">Flavor C / Family bag</span>
+                <span className="font-bold">Roasted Chicken / Family bag</span>
                 <AskButton
                   prompt="I have a 6-year-old and a golden retriever. What should I get?"
                   className="press rounded-full bg-green px-3.5 py-1.5 text-xs font-bold text-oat hover:bg-pine"

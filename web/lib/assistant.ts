@@ -5,7 +5,7 @@ export type ChatMsg = { role: "user" | "assistant"; text: string };
 export type Pick = { slug: string; variant: string };
 export type ChatReply = { text: string; picks: Pick[]; model: string; household?: Crew[] };
 
-// [model, timeout ms]. Flash Lite only: picking from 5 products doesn't need a bigger model, and replies come back much faster.
+// [model, timeout ms]. Flash Lite only: picking from 6 products doesn't need a bigger model, and replies come back much faster.
 export const MODEL_CHAIN: [string, number][] = [
   ["gemini-3.5-flash-lite", 10_000],
   ["gemini-3.1-flash-lite", 10_000],
@@ -16,7 +16,7 @@ const catalog = products
     (p) =>
       `- slug "${p.slug}" | ${p.name} | for: ${p.crew.map((c) => CREW_LABEL[c]).join(", ")} | ${p.tagline} | variants: ${p.variants
         .map((v) => `"${v.id}" ${v.label} ${money(v.price)}`)
-        .join("; ")}${p.subscribable ? ` | subscribe & save ${SUBSCRIBE_DISCOUNT * 100}%` : ""}`,
+        .join("; ")}${p.subscribable ? ` | subscribe & save ${SUBSCRIBE_DISCOUNT * 100}%` : ""}${p.ingredients ? ` | ingredients: ${p.ingredients}` : ""}${p.serving ? ` | note: ${p.serving}` : ""}`,
   )
   .join("\n");
 
@@ -31,11 +31,12 @@ Your job:
 2. Recommend from the catalog only, matching the "for" tags to the household. If the household has several types of members or they can't decide, the Variety Pack is a good pick; for regular snackers, mention the Family Box.
 3. When you recommend, ALWAYS call the recommend_products tool with 1-3 picks (slug + variant id), the household kinds you know of, and put your short explanation in its "message" field, in the customer's language. The website shows the picks as cards with an "Add to cart" button. The customer adds them; you never claim you already added anything.
 
-Catalog (placeholder products, demo prices):
+Catalog (demo prices):
 ${catalog}
 
 Hard rules:
-- The products are placeholders; recipes and ingredient lists are "coming soon". Never invent ingredients, calories, nutrition values, reviews, or certifications.
+- Only state ingredients exactly as listed in the catalog. Never invent calories, nutrition values, reviews, or certifications.
+- Catnip Crunch is not for kids. Never recommend it to a household with kids unless it is clearly just for the cat.
 - Never give feeding amounts, portion sizes, nutrition, allergy, or medical advice for pets or children. Say a vet or pediatrician should answer that, then continue helping with the choice.
 - HUDDLE never uses onion, garlic, grapes/raisins, xylitol, chocolate/cocoa, caffeine, macadamia nuts, or alcohol. You may say this if asked.
 - This is a demo store: no real orders or payments. Shipping is free over $35.
@@ -95,8 +96,8 @@ export function mockReply(messages: ChatMsg[], member = false, family: Crew[] = 
     return {
       model: "mock",
       picks: [
-        { slug: "flavor-c", variant: "family" },
-        { slug: "flavor-b", variant: "family" },
+        { slug: "roasted-chicken", variant: "family" },
+        { slug: "wild-salmon", variant: "family" },
       ],
       text: "Welcome back, Alex. Your last order was about a month ago, so Mia, Max and Luna are probably due for a refill. (Offline demo mode.)",
     };
@@ -115,7 +116,7 @@ export function mockReply(messages: ChatMsg[], member = false, family: Crew[] = 
         : "Hey! Tell me who's at home. Any kids, a dog, a cat, or all three? I'll match you with a flavor.",
     };
   const picks: Pick[] =
-    n >= 2 ? [{ slug: "variety-pack", variant: "trio" }] : cat ? [{ slug: "flavor-b", variant: "family" }] : kid ? [{ slug: "flavor-c", variant: "family" }] : [{ slug: "flavor-a", variant: "family" }];
+    n >= 2 ? [{ slug: "variety-pack", variant: "four" }] : cat ? [{ slug: "catnip-crunch", variant: "family" }] : kid ? [{ slug: "roasted-chicken", variant: "family" }] : [{ slug: "savory-beef", variant: "family" }];
   return {
     model: "mock",
     picks,

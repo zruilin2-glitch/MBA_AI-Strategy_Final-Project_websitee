@@ -79,8 +79,8 @@ export default function Checkout() {
               if (!p) return null;
               return (
                 <li key={`${l.slug}-${l.variant}-${l.subscribe}`} className="flex items-center gap-4">
-                  <div className="relative grid h-16 w-14 shrink-0 place-items-center rounded-xl bg-oat">
-                    <Bag product={p} className="h-14" />
+                  <div className="relative h-16 w-14 shrink-0 rounded-xl bg-oat">
+                    <Bag product={p} className="h-full w-full rounded-xl" />
                     <span className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-green px-1 text-xs font-bold text-oat">{l.qty}</span>
                   </div>
                   <div className="flex-1 text-sm">

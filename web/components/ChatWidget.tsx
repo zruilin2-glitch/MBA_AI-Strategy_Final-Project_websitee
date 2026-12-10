@@ -49,8 +49,8 @@ function PickCard({ pick }: { pick: Pick }) {
   const v = p.variants.find((x) => x.id === pick.variant) ?? p.variants[0];
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-[0_2px_10px_rgb(30_59_39/0.08)]">
-      <Link href={`/shop/${p.slug}`} className="grid h-16 w-14 shrink-0 place-items-center rounded-xl bg-oat">
-        <Bag product={p} className="h-14" />
+      <Link href={`/shop/${p.slug}`} className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-oat">
+        <Bag product={p} className="h-full w-full" />
       </Link>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{p.name}</p>
