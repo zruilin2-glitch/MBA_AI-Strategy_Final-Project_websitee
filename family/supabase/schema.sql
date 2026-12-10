@@ -65,6 +65,16 @@ create table if not exists public.orders (
   created_at  timestamptz not null default now()
 );
 
+-- v3: order numbers come from the website, so the same number can reach two guest profiles
+-- (say Messenger's browser and Chrome). Make them unique per owner, not across everyone.
+do $$
+begin
+  if exists (select 1 from pg_constraint where conname = 'orders_pkey' and conrelid = 'public.orders'::regclass and array_length(conkey, 1) = 1) then
+    alter table public.orders drop constraint orders_pkey;
+    alter table public.orders add constraint orders_pkey primary key (owner, id);
+  end if;
+end $$;
+
 create index if not exists checkins_member_idx on public.checkins(member_id, date);
 create index if not exists events_member_idx   on public.health_events(member_id, date);
 create index if not exists photos_member_idx   on public.photos(member_id, date);

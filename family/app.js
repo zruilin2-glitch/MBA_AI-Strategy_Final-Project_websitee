@@ -12,27 +12,37 @@ const PALM = '<path d="M200 150 C242 150 272 190 272 218 C272 244 246 250 200 25
 const glyph = (kind) => `<svg viewBox="71 34 250 250" aria-hidden="true"><g fill="rgb(168 188 156 / .55)">${PALM}${Object.keys(PADS).filter((k) => k !== kind).map((k) => PADS[k]).join("")}</g><g fill="var(--accent)">${PADS[kind]}</g></svg>`;
 const KIND = { dog: "Dog", cat: "Cat", kid: "Kid", you: "You" };
 
-/* ---------- catalog: mirrors web/lib/products.ts (placeholder, demo pricing) ---------- */
-// Fallback catalog. At boot it is replaced by the website's /products.json, so products live in web/lib/products.ts only.
+/* ---------- catalog ---------- */
+// Fallback copy of web/lib/products.ts (Dec 10). At boot it is replaced by the website's /products.json,
+// so products are edited in web/lib/products.ts only. This copy is only used offline.
 let PRODUCTS = [
-  { slug: "variety-pack", name: "Variety Pack", number: "04", tagline: "All three flavors. Let the family vote.", crew: ["you", "kid", "dog", "cat"], color: "green", variants: [{ id: "trio", label: "3 snack bags", price: 24 }], sub: false },
-  { slug: "flavor-a", name: "Flavor A", number: "01", tagline: "The everyday pick for the whole couch.", crew: ["you", "kid", "dog"], color: "sage", variants: [{ id: "snack", label: "Snack bag", price: 8 }, { id: "family", label: "Family bag", price: 14 }], sub: true },
-  { slug: "flavor-b", name: "Flavor B", number: "02", tagline: "Protein-forward, so the cat gets a real seat.", crew: ["you", "dog", "cat"], color: "biscuit", variants: [{ id: "snack", label: "Snack bag", price: 9 }, { id: "family", label: "Family bag", price: 16 }], sub: true },
-  { slug: "flavor-c", name: "Flavor C", number: "03", tagline: "Easy crunch for small hands and big paws.", crew: ["you", "kid", "dog"], color: "toast", variants: [{ id: "snack", label: "Snack bag", price: 8 }, { id: "family", label: "Family bag", price: 14 }], sub: true },
-  { slug: "family-box", name: "Family Box", number: "05", tagline: "Monthly box, mixed to your household.", crew: ["you", "kid", "dog", "cat"], color: "pine", variants: [{ id: "monthly", label: "4 family bags / month", price: 48 }], sub: false },
+  {"slug": "variety-pack", "name": "Variety Pack", "number": "05", "tagline": "All four flavors. Let the family vote.", "crew": ["you", "kid", "dog", "cat"], "color": "green", "variants": [{"id": "four", "label": "4 snack bags", "price": 30}], "sub": false, "featured": 0},
+  {"slug": "roasted-chicken", "name": "Roasted Chicken", "number": "01", "tagline": "Chicken and pumpkin, the everyday pick for everyone.", "crew": ["you", "kid", "dog", "cat"], "color": "biscuit", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 1},
+  {"slug": "savory-beef", "name": "Savory Beef", "number": "02", "tagline": "Dog edition. Grass-fed beef with carrot.", "crew": ["you", "kid", "dog", "cat"], "color": "toast", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 2},
+  {"slug": "catnip-crunch", "name": "Catnip Crunch", "number": "03", "tagline": "Cat edition. Chicken with a pinch of organic catnip.", "crew": ["you", "dog", "cat"], "color": "green", "variants": [{"id": "snack", "label": "Snack bag", "price": 9}, {"id": "family", "label": "Family bag", "price": 16}], "sub": true, "featured": 3},
+  {"slug": "wild-salmon", "name": "Wild Salmon", "number": "04", "tagline": "Wild-caught salmon that cats and kids both go for.", "crew": ["you", "kid", "dog", "cat"], "color": "sage", "variants": [{"id": "snack", "label": "Snack bag", "price": 8}, {"id": "family", "label": "Family bag", "price": 14}], "sub": true, "featured": 4},
+  {"slug": "family-box", "name": "Family Box", "number": "06", "tagline": "Monthly box, mixed to your household.", "crew": ["you", "kid", "dog", "cat"], "color": "pine", "variants": [{"id": "monthly", "label": "4 family bags / month", "price": 48}], "sub": false, "featured": 5}
 ];
 const CREWL = { you: "You", kid: "Kids", dog: "Dogs", cat: "Cats" };
 const SUB_OFF = 0.1, FREE_SHIP = 35, SHIP = 5;
 const SITE = "https://huddlesnacks.vercel.app";
+const COLORS = ["sage", "biscuit", "toast", "green", "pine"];
 async function loadCatalog() {
   try {
-    const r = await fetch(SITE + "/products.json");
-    if (r.ok) PRODUCTS = (await r.json()).products.sort((a, b) => a.featured - b.featured).map((p) => ({ ...p, sub: p.subscribable }));
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch(SITE + "/products.json", { signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) return;
+    const list = (await r.json()).products
+      .filter((p) => p && p.slug && Array.isArray(p.variants) && p.variants.length && Array.isArray(p.crew))
+      .sort((a, b) => a.featured - b.featured)
+      .map((p) => ({ ...p, color: COLORS.includes(p.color) ? p.color : "sage", sub: !!p.subscribable }));
+    if (list.length) PRODUCTS = list;
   } catch (e) {}
 }
 const BAGC = { sage: ["var(--sage)", "var(--pine)", "var(--green)"], biscuit: ["var(--biscuit)", "var(--pine)", "var(--toast)"], toast: ["var(--toast)", "var(--oat)", "var(--pine)"], green: ["var(--green)", "var(--oat)", "var(--biscuit)"], pine: ["var(--pine)", "var(--oat)", "var(--sage)"] };
 const TILE = { sage: "rgb(168 188 156/.35)", biscuit: "rgb(227 199 154/.45)", toast: "rgb(154 110 66/.2)", green: "rgb(47 93 58/.15)", pine: "rgb(30 59 39/.12)" };
-const bag = (p) => { const [b, i, n] = BAGC[p.color]; return `<svg viewBox="0 0 200 260" role="img" aria-label="${p.name} bag (placeholder)"><path d="M36 22h128l-4 18H40z" fill="${n}"/><path d="M40 22 46 12l6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10" fill="none" stroke="${n}" stroke-width="3" stroke-linejoin="round"/><path d="M40 40h120c10 70 14 140 12 196a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12c-2-56 2-126 12-196Z" fill="${b}"/><svg x="62" y="52" width="76" height="76" viewBox="71 34 250 250"><use href="#paw" fill="${i}"/></svg><text x="100" y="178" text-anchor="middle" fill="${i}" style="font:700 46px 'Barlow Condensed','Arial Narrow',sans-serif">${p.number}</text><text x="100" y="210" text-anchor="middle" fill="${i}" style="font:700 17px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase">${p.name}</text><rect x="54" y="222" width="92" height="3" rx="1.5" fill="${n}"/></svg>`; };
+const bag = (p) => { const [b, i, n] = BAGC[p.color] || BAGC.sage; return `<svg viewBox="0 0 200 260" role="img" aria-label="${esc(p.name)} bag"><path d="M36 22h128l-4 18H40z" fill="${n}"/><path d="M40 22 46 12l6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10 6-10 6 10" fill="none" stroke="${n}" stroke-width="3" stroke-linejoin="round"/><path d="M40 40h120c10 70 14 140 12 196a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12c-2-56 2-126 12-196Z" fill="${b}"/><svg x="62" y="52" width="76" height="76" viewBox="71 34 250 250"><use href="#paw" fill="${i}"/></svg><text x="100" y="178" text-anchor="middle" fill="${i}" style="font:700 46px 'Barlow Condensed','Arial Narrow',sans-serif">${esc(p.number)}</text><text x="100" y="210" text-anchor="middle" fill="${i}" style="font:700 17px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase">${esc(p.name)}</text><rect x="54" y="222" width="92" height="3" rx="1.5" fill="${n}"/></svg>`; };
 
 /* ---------- helpers ---------- */
 const $ = (s) => document.querySelector(s);
@@ -86,7 +96,9 @@ function renderRoster() {
   const cur = sel();
   $("#roster").innerHTML = S().members.map((m) => `<button class="who press" data-sel="${m.id}" aria-pressed="${!!cur && m.id === cur.id}"><span class="av">${face(m)}</span><span>${esc(m.name)}</span></button>`).join("") +
     `<button class="who add press" data-act="member"><span class="av">+</span><span>Add</span></button>`;
-  const on = $(".who[aria-pressed=true]"); if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // keep the selected person fully in view without moving the page
+  const r = $("#roster"), on = $(".who[aria-pressed=true]");
+  if (on) { const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(); if (a.left < b.left + 8 || a.right > b.right - 8) r.scrollLeft += a.left - b.left - 8; }
 }
 function statBlock(label, f, conv, unit, id) {
   const [a, b] = latest(id, f);
@@ -162,7 +174,6 @@ const kinds = () => [...new Set(S().members.map((m) => m.kind))];
 const fits = (p) => kinds().length > 0 && kinds().every((k) => p.crew.includes(k));
 const cartCount = () => L.cart.reduce((a, c) => a + c.qty, 0);
 const lineOf = (c) => { const p = PRODUCTS.find((x) => x.slug === c.slug), v = p && p.variants.find((x) => x.id === c.vid); return p && v ? { p, v, unit: v.price * (c.sub ? 1 - SUB_OFF : 1) } : null; };
-L.cart = L.cart.filter(lineOf);
 const subtotal = () => L.cart.reduce((a, c) => a + lineOf(c).unit * c.qty, 0);
 // Checkout and reorder happen on the website: ?cart= fills its cart, ?family= tells Huddle AI who's at home.
 const siteLink = (lines) => `${SITE}/?cart=${lines.map((c) => `${c.slug}:${c.vid}:${c.qty}`).join(",")}&family=${kinds().join(",")}`;
@@ -178,17 +189,17 @@ function renderShop() {
   if (shopMode === "bag") return renderBag();
   const list = shopMode === "fits" ? PRODUCTS.filter(fits) : PRODUCTS;
   $("#shopArea").innerHTML = reorderCard() + (shopMode === "fits" && kinds().length ? `<p class="note" style="margin:0 0 16px">Picked for a family with ${kinds().map((k) => CREWL[k].toLowerCase()).join(", ")}. Everyone on your roster can share these.</p>` : "") +
-    (list.length ? `<div class="grid">${list.map((p) => `<article class="prod"><button class="tile press" style="background:${TILE[p.color]}" data-pick="${p.slug}" aria-label="Choose options for ${p.name}"><span class="size">${esc(p.variants[0].label)}</span>${bag(p)}</button>
-  <h3 class="d">${p.name}</h3><p>${p.tagline}</p><div class="crew">${p.crew.map((c) => `<span class="chip">${CREWL[c]}</span>`).join("")}</div>${fits(p) ? '<span class="fits">Fits your whole family</span>' : ""}
-  <div class="row"><span class="price num">${p.variants.length > 1 ? "from " : ""}${money(Math.min(...p.variants.map((v) => v.price)))}</span><button class="add-btn press ${added[p.slug] ? "ok" : ""}" data-quick="${p.slug}" aria-label="Add ${p.name} to bag">${added[p.slug] ? "✓" : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div></article>`).join("")}</div>`
+    (list.length ? `<div class="grid">${list.map((p) => `<article class="prod"><button class="tile press" style="background:${TILE[p.color]}" data-pick="${p.slug}" aria-label="Choose options for ${esc(p.name)}"><span class="size">${esc(p.variants[0].label)}</span>${bag(p)}</button>
+  <h3 class="d">${esc(p.name)}</h3><p>${esc(p.tagline)}</p><div class="crew">${p.crew.map((c) => `<span class="chip">${CREWL[c]}</span>`).join("")}</div>${fits(p) ? '<span class="fits">Fits your whole family</span>' : ""}
+  <div class="row"><span class="price num">${p.variants.length > 1 ? "from " : ""}${money(Math.min(...p.variants.map((v) => v.price)))}</span><button class="add-btn press ${added[p.slug] ? "ok" : ""}" data-quick="${p.slug}" aria-label="Add ${esc(p.name)} to bag">${added[p.slug] ? "✓" : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div></article>`).join("")}</div>`
       : `<div class="empty"><p class="d">No perfect match.</p><p>Nothing covers every kind of member on your roster yet. Try All flavors.</p></div>`);
 }
 function renderBag() {
   if (!L.cart.length) { $("#shopArea").innerHTML = `<div class="empty"><p class="d">Empty bench.</p><p>Your bag is waiting for its first snack.</p><button class="pill p1" data-shop="all">Browse flavors</button></div>`; return; }
   const sub = subtotal(), left = Math.max(0, FREE_SHIP - sub), ship = sub >= FREE_SHIP ? 0 : SHIP;
   $("#shopArea").innerHTML = `<div class="card" style="margin-bottom:14px"><span style="font-size:14px">${left ? `<b class="num">${money(left)}</b> away from free shipping` : "<b>Free shipping unlocked.</b>"}</span><div class="bar"><i style="width:${Math.min(100, (sub / FREE_SHIP) * 100)}%"></i></div></div>
-  ${L.cart.map((c, i) => { const { p, v, unit } = lineOf(c); return `<div class="bagline"><div class="th" style="background:${TILE[p.color]}">${bag(p)}</div><div><b>${p.name}</b><span>${esc(v.label)}${c.sub ? " · Subscribe, 10% off" : ""}</span><br><span class="num" style="color:var(--num);font-weight:700">${money(unit * c.qty)}</span></div>
-  <div class="qty"><button data-q="${i}" data-d="-1" aria-label="One less ${p.name}">−</button><output>${c.qty}</output><button data-q="${i}" data-d="1" aria-label="One more ${p.name}">+</button></div></div>`; }).join("")}
+  ${L.cart.map((c, i) => { const { p, v, unit } = lineOf(c); return `<div class="bagline"><div class="th" style="background:${TILE[p.color]}">${bag(p)}</div><div><b>${esc(p.name)}</b><span>${esc(v.label)}${c.sub ? " · Subscribe, 10% off" : ""}</span><br><span class="num" style="color:var(--num);font-weight:700">${money(unit * c.qty)}</span></div>
+  <div class="qty"><button data-q="${i}" data-d="-1" aria-label="One less ${esc(p.name)}">−</button><output>${c.qty}</output><button data-q="${i}" data-d="1" aria-label="One more ${esc(p.name)}">+</button></div></div>`; }).join("")}
   <div class="sum"><div><span>Subtotal</span><span class="num">${money(sub)}</span></div><div><span>Shipping</span><span class="num">${ship ? money(ship) : "Free"}</span></div><div class="tot"><span>Total</span><span class="num">${money(sub + ship)}</span></div></div>
   <button class="pill p1 full press" data-act="checkout">Check out on HUDDLE / <span class="num">${money(sub + ship)}</span></button>
   <p class="note">Demo pricing. No payment is collected and nothing ships.</p>`;
@@ -254,7 +265,7 @@ function memberSheet(id) {
 }
 function pickSheet(slug) {
   const p = PRODUCTS.find((x) => x.slug === slug);
-  openSheet(`<h2 class="d" id="sheetTitle">${p.name}</h2><div style="display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin-bottom:16px"><div class="tile" style="background:${TILE[p.color]};cursor:default">${bag(p)}</div><p style="margin:0;color:var(--soft);font-size:15px">${p.tagline}</p></div>
+  openSheet(`<h2 class="d" id="sheetTitle">${esc(p.name)}</h2><div style="display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin-bottom:16px"><div class="tile" style="background:${TILE[p.color]};cursor:default">${bag(p)}</div><p style="margin:0;color:var(--soft);font-size:15px">${esc(p.tagline)}</p></div>
   <form id="fPick" data-slug="${slug}"><div class="f"><span class="lab" id="vl">Size</span><div role="radiogroup" aria-labelledby="vl" style="display:grid;gap:8px">${p.variants.map((v, i) => `<label class="opt vopt"><input type="radio" name="vid" value="${v.id}" ${i ? "" : "checked"}><span>${esc(v.label)}<b class="num">${money(v.price)}</b></span></label>`).join("")}</div></div>
   ${p.sub ? `<label class="toggle"><span><b>Subscribe and save 10%</b><br><span style="font-size:13px;color:var(--soft)">Demo only. Skip or cancel anytime.</span></span><input type="checkbox" name="sub"></label>` : ""}
   <button class="pill p1 full press">Add to bag</button></form>`);
@@ -276,7 +287,7 @@ document.addEventListener("click", async (e) => {
   if (d.act === "member") return memberSheet(d.id);
   if (d.act === "log") return logSheet();
   if (d.act === "event") return eventSheet();
-  if (d.act === "checkout") { const url = siteLink(L.cart); L.cart = []; saveLocal(); renderBadge(); location.href = url; return; }
+  if (d.act === "checkout") { location.href = siteLink(L.cart); return; } // the bag empties when the order comes back
   if (d.act === "reorder") { location.href = siteLink(lastOrder().lines); return; }
   if (d.act === "sample") { if (await act(store.loadSample)) { L.sel = null; refresh(); } return; }
   if (d.metric) { metric = d.metric; renderMember(); return; }
@@ -364,6 +375,7 @@ async function arrive() {
     const sub = lines.reduce((a, c) => a + lineOf(c).unit * c.qty, 0);
     await act(() => store.placeOrder({ id, date: today(), items: lines.reduce((a, c) => a + c.qty, 0), total: sub + (sub >= FREE_SHIP ? 0 : SHIP), lines }));
   }
+  if (q.has("bag")) { L.cart = []; saveLocal(); }
   if (missing.length) toast(`Added ${missing.map((k) => KIND[k].toLowerCase()).join(", ")} to your family. Tap Edit to name them.`);
   else if (saved) toast("Your HUDDLE order is saved. Reorder it from Shop.");
 }
@@ -380,14 +392,17 @@ function route() {
 window.addEventListener("hashchange", route);
 
 (async () => {
+  const catalog = loadCatalog(); // fetch products while the family loads
   try { await store.init(); }
   catch (e) {
     $("#boot").innerHTML = `<p class="d" style="font-size:36px">Can't reach the family.</p><p style="max-width:32ch;text-align:center;font-weight:400">${esc(e.message || "Check your connection and try again.")}</p><button class="pill p1" onclick="location.reload()">Try again</button>`;
     return;
   }
-  $("#boot").classList.add("off");
-  await loadCatalog();
+  await catalog;
+  L.cart = L.cart.filter(lineOf); // only drop lines the real catalog no longer sells
   await arrive();
+  $("#boot").classList.add("off");
+  $("#roster").scrollLeft = 0;
   renderRoster(); renderBadge(); renderCover(); route();
 })();
 

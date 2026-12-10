@@ -1,5 +1,5 @@
 // Network first, cache as fallback. Bump VERSION on every release so phones pick up the new files.
-const VERSION = "huddle-family-v2";
+const VERSION = "huddle-family-v3";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "store.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/favicon.svg"];
 
 self.addEventListener("install", (e) => {
