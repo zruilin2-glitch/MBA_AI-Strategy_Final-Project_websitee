@@ -173,7 +173,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .f textarea{padding:12px 14px;min-height:80px;resize:vertical}
 .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--accent)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .opt{position:relative}.opt input{position:absolute;opacity:0;inset:0}
 .opt span{display:grid;justify-items:center;gap:4px;border:2px solid var(--line);border-radius:16px;padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer}
 .opt span svg{width:34px;height:34px}
@@ -232,3 +232,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   #report .ev img{display:block;width:55mm;height:55mm;object-fit:cover;border-radius:8px;margin-top:6px}
   #report footer{margin-top:18px;font-size:9pt;color:#555}
 }
+/* unusual reading */
+.warn{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:rgb(227 199 154/.7);color:var(--pine);font-size:12px;font-weight:700}
+.warnbox{text-align:center;padding:4px 0}.warnbox p{text-align:left}
+.warnicon{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 8px;border-radius:50%;background:var(--biscuit);color:var(--pine);font-size:32px}

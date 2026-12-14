@@ -18,14 +18,15 @@ const sampleSrc = (p) => "samples/" + p.slice(7);
 function sample() {
   const members = [
     { key: "m1", name: "Alex", kind: "you", birth: "1994-05-14", note: "" },
-    { key: "m2", name: "Max", kind: "dog", birth: "2021-03-02", note: "Lab mix", photo_path: "sample/max.jpg" },
+    { key: "m2", name: "Max", kind: "giraffe", birth: "2021-03-02", note: "Reticulated, male", photo_path: "sample/max.jpg" },
     { key: "m3", name: "Luna", kind: "cat", birth: "2022-08-20", note: "Domestic shorthair" },
     { key: "m4", name: "Mia", kind: "kid", birth: "2020-01-09", note: "" },
   ];
   const series = (mk, days, kg, cm) => days.map((d, i) => ({ mk, date: ago(d), kg: kg[i], cm: cm[i], note: "" }));
   const logs = [
     ...series("m1", [170, 110, 60, 20, 3], [82.4, 81.6, 81.1, 80.3, 79.8], [180, 180, 180, 180, 180]),
-    ...series("m2", [180, 120, 75, 40, 6], [29.8, 30.4, 30.9, 31.2, 31.0], [57, 57, 58, 58, 58]),
+    // Max is a young male giraffe: still growing, height measured to the top of the ossicones.
+    ...series("m2", [180, 120, 75, 40, 6], [980, 1003, 1021, 1036, 1045], [462, 466, 470, 473, 475]),
     ...series("m3", [160, 90, 30], [4.1, 4.3, 4.4], [24, 24, 25]),
     ...series("m4", [200, 140, 80, 25], [19.6, 20.1, 20.7, 21.2], [113, 115, 117, 118.5]),
   ];
@@ -65,7 +66,7 @@ const demo = {
   },
   async loadSample() {
     const smp = sample(), id = {};
-    const members = smp.members.map((m) => { id[m.key] = uid(); return { id: id[m.key], name: m.name, kind: m.kind, birth: m.birth, note: m.note, photo: m.photo_path ? sampleSrc(m.photo_path) : "", notify: false }; });
+    const members = smp.members.map((m) => { id[m.key] = uid(); return { id: id[m.key], name: m.name, kind: m.kind, species: m.species || "", birth: m.birth, note: m.note, photo: m.photo_path ? sampleSrc(m.photo_path) : "", notify: false }; });
     S = {
       unit: S.unit || "us", orders: S.orders || [], members,
       photos: smp.photos.map((x) => ({ id: uid(), mid: id[x.mk], date: x.date, src: sampleSrc(x.path) })),
@@ -137,7 +138,7 @@ async function upload(blob) {
   must(await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false }));
   return path;
 }
-const toMember = (r, urls) => ({ id: r.id, name: r.name, kind: r.kind, birth: r.birth || "", note: r.note || "", notify: r.notify, photo_path: r.photo_path, photo: urls[r.photo_path] || "" });
+const toMember = (r, urls) => ({ id: r.id, name: r.name, kind: r.kind, species: r.species || "", birth: r.birth || "", note: r.note || "", notify: r.notify, photo_path: r.photo_path, photo: urls[r.photo_path] || "" });
 
 const cloud = {
   async init() {

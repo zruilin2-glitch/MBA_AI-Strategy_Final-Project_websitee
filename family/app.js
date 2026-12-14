@@ -9,8 +9,14 @@ const PADS = {
   cat: '<circle cx="284" cy="148" r="23"/><path d="M264 140 L266 112 L284 128 Z"/><path d="M284 128 L302 112 L304 140 Z"/>',
 };
 const PALM = '<path d="M200 150 C242 150 272 190 272 218 C272 244 246 250 200 250 C154 250 128 244 128 218 C128 190 158 150 200 150 Z"/>';
-const glyph = (kind) => `<svg viewBox="71 34 250 250" aria-hidden="true"><g fill="rgb(168 188 156 / .55)">${PALM}${Object.keys(PADS).filter((k) => k !== kind).map((k) => PADS[k]).join("")}</g><g fill="var(--accent)">${PADS[kind]}</g></svg>`;
-const KIND = { dog: "Dog", cat: "Cat", kid: "Kid", you: "You" };
+const GIRAFFE = '<path d="M150 250 L150 150 C150 120 170 96 196 96 L238 96 C262 96 280 114 280 138 L280 152 C280 166 268 176 254 176 L214 176 L214 250 Z"/><rect x="200" y="58" width="10" height="44" rx="5"/><rect x="226" y="58" width="10" height="44" rx="5"/><circle cx="205" cy="58" r="10"/><circle cx="231" cy="58" r="10"/>';
+const glyph = (kind) => kind === "giraffe"
+  ? `<svg viewBox="71 34 250 250" aria-hidden="true"><g fill="var(--accent)">${GIRAFFE}</g><g fill="rgb(227 199 154)"><circle cx="176" cy="200" r="9"/><circle cx="190" cy="230" r="7"/><circle cx="246" cy="130" r="7"/></g></svg>`
+  : PADS[kind] ? `<svg viewBox="71 34 250 250" aria-hidden="true"><g fill="rgb(168 188 156 / .55)">${PALM}${Object.keys(PADS).filter((k) => k !== kind).map((k) => PADS[k]).join("")}</g><g fill="var(--accent)">${PADS[kind]}</g></svg>`
+  : `<svg viewBox="71 34 250 250" aria-hidden="true"><use href="#paw" fill="var(--accent)"/></svg>`;
+const KIND = { dog: "Dog", cat: "Cat", kid: "Kid / baby", you: "Adult", giraffe: "Giraffe", other: "Other" };
+const CREW_KINDS = ["you", "kid", "dog", "cat"]; // the kinds HUDDLE snacks and the website know about
+const kindLabel = (m) => (m.kind === "other" && m.species ? m.species : KIND[m.kind] || "Other");
 
 /* ---------- catalog ---------- */
 // Fallback copy of web/lib/products.ts (Dec 10, first photo only). At boot it is replaced by the website's /products.json,
@@ -101,6 +107,27 @@ const sel = () => S().members.find((m) => m.id === L.sel) || S().members[0];
 const logsOf = (id) => S().logs.filter((l) => l.mid === id).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 const latest = (id, f) => { const l = logsOf(id).filter((x) => x[f] != null); return [l[l.length - 1], l[l.length - 2]]; };
 
+/* ---------- unusual reading check (simple statistics, not a diagnosis) ----------
+   3+ earlier readings: flag when the new one is 3+ standard deviations from the mean of the last 5
+   AND at least 5% away from it. Fewer readings: flag a 10%+ jump from the last one. */
+function unusual(mid, field, value, date, skipId) {
+  const prev = logsOf(mid).filter((l) => l[field] != null && l.id !== skipId && l.date <= date).slice(-5);
+  if (!prev.length || value == null) return null;
+  return unusualFrom(prev.map((l) => l[field]), value, field);
+}
+// flags for a saved check-in, judged only against readings logged before it
+const flagsOf = (l) => {
+  const earlier = logsOf(l.mid).filter((x) => x.date < l.date || (x.date === l.date && x.id !== l.id && logsOf(l.mid).indexOf(x) < logsOf(l.mid).indexOf(l)));
+  const chk = (f) => { if (l[f] == null) return null; const xs = earlier.filter((x) => x[f] != null).slice(-5); if (!xs.length) return null; return unusualFrom(xs.map((x) => x[f]), l[f], f); };
+  return [chk("kg"), chk("cm")].filter(Boolean);
+};
+function unusualFrom(xs, value, field) {
+  const n = xs.length, mean = xs.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(xs.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(n - 1, 1));
+  if (n >= 3) { const pct = (value - mean) / mean, z = sd > 0 ? (value - mean) / sd : Infinity; return Math.abs(z) >= 3 && Math.abs(pct) >= 0.05 ? { field, pct, base: "recent average", n } : null; }
+  const pct = (value - xs[n - 1]) / xs[n - 1]; return Math.abs(pct) >= 0.1 ? { field, pct, base: "last reading", n } : null;
+}
+const flagText = (m, f) => `${f.field === "kg" ? "Weight" : "Height"} is ${Math.round(Math.abs(f.pct) * 100)}% ${f.pct > 0 ? "higher" : "lower"} than ${esc(m.name)}'s ${f.base}`;
+
 function renderRoster() {
   const cur = sel();
   $("#roster").innerHTML = S().members.map((m) => `<button class="who press" data-sel="${m.id}" aria-pressed="${!!cur && m.id === cur.id}"><span class="av">${face(m)}</span><span>${esc(m.name)}</span></button>`).join("") +
@@ -133,7 +160,7 @@ function renderMember() {
   <div class="album"><label><b>+</b>${P.length ? "Add" : `Add photos of ${esc(m.name)}`}<input type="file" accept="image/*" multiple data-album="${m.id}"></label>${P.map((p) => `<button data-photo="${p.id}" aria-label="Photo from ${fmtD(p.date, true)}"><img src="${esc(p.src)}" alt="" loading="lazy"></button>`).join("")}</div>
   <div class="sheet-panel">
     <svg class="paw" viewBox="71 34 250 250" aria-hidden="true"><use href="#paw" fill="var(--oat)"/></svg>
-    <div class="rp-head"><div class="rp-id"><div class="face">${face(m)}</div><div><h2 class="d rp-name">${esc(m.name)}</h2><p class="rp-meta">${[KIND[m.kind], age(m.birth), esc(m.note)].filter(Boolean).join(" · ")}</p></div></div><button class="edit press" data-act="member" data-id="${m.id}">Edit</button></div>
+    <div class="rp-head"><div class="rp-id"><div class="face">${face(m)}</div><div><h2 class="d rp-name">${esc(m.name)}</h2><p class="rp-meta">${[kindLabel(m), age(m.birth), esc(m.note)].filter(Boolean).join(" · ")}</p></div></div><button class="edit press" data-act="member" data-id="${m.id}">Edit</button></div>
     <dl class="stats">${statBlock("Weight", "kg", W, WU(), m.id)}${statBlock(hl, "cm", H, HU(), m.id)}</dl>
     <div class="rp-foot"><span>${last ? `Last check-in ${fmtD(last.date, true)}` : "No check-ins yet"}</span><button class="pill pb press" data-act="log" style="min-height:44px">Log check-in</button></div>
   </div>
@@ -144,7 +171,7 @@ function renderMember() {
     <div class="fig"><svg id="chart" role="img" aria-label="${metric === "kg" ? "Weight" : "Height"} trend for ${esc(m.name)}"></svg></div>
   </div>
   <div class="sec"><h2 class="d">Check-ins</h2><button class="link" data-act="log">+ Add</button></div>
-  ${Ls.length ? `<div class="card"><ul class="rows">${Ls.slice().reverse().map((l) => `<li><span class="when">${fmtD(l.date, true)}${l.note ? `<span class="sub">${esc(l.note)}</span>` : ""}</span><span class="val num">${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}<span class="sub">${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</span></span><button class="x" data-del-log="${l.id}" aria-label="Delete check-in from ${fmtD(l.date, true)}">×</button></li>`).join("")}</ul></div>`
+  ${Ls.length ? `<div class="card"><ul class="rows">${Ls.slice().reverse().map((l) => `<li><span class="when">${fmtD(l.date, true)}${flagsOf(l).length ? ` <span class="warn" title="${flagsOf(l).map((f) => flagText(m, f)).join(". ")}">⚠ Unusual</span>` : ""}${l.note ? `<span class="sub">${esc(l.note)}</span>` : ""}</span><span class="val num">${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}<span class="sub">${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</span></span><button class="x" data-del-log="${l.id}" aria-label="Delete check-in from ${fmtD(l.date, true)}">×</button></li>`).join("")}</ul></div>`
     : `<div class="empty"><p class="d">No check-ins yet.</p><p>Step on the scale, then log it here.</p></div>`}
   <div class="sec"><h2 class="d">Health log</h2><button class="link" data-act="event">+ Add</button></div>
   <button class="pill p1 full press" data-act="report" style="margin-bottom:12px">Vet report (PDF)</button>
@@ -181,12 +208,13 @@ function drawChart() {
 let shopMode = "all";
 const added = {};
 const kinds = () => [...new Set(S().members.map((m) => m.kind))];
-const fits = (p) => kinds().length > 0 && kinds().every((k) => p.crew.includes(k));
+const crewKinds = () => kinds().filter((k) => CREW_KINDS.includes(k));
+const fits = (p) => crewKinds().length > 0 && crewKinds().every((k) => p.crew.includes(k));
 const cartCount = () => L.cart.reduce((a, c) => a + c.qty, 0);
 const lineOf = (c) => { const p = PRODUCTS.find((x) => x.slug === c.slug), v = p && p.variants.find((x) => x.id === c.vid); return p && v ? { p, v, unit: v.price * (c.sub ? 1 - SUB_OFF : 1) } : null; };
 const subtotal = () => L.cart.reduce((a, c) => a + lineOf(c).unit * c.qty, 0);
 // Checkout and reorder happen on the website: ?cart= fills its cart, ?family= tells Huddle AI who's at home.
-const siteLink = (lines) => `${SITE}/?cart=${lines.map((c) => `${c.slug}:${c.vid}:${c.qty}`).join(",")}&family=${kinds().join(",")}`;
+const siteLink = (lines) => `${SITE}/?cart=${lines.map((c) => `${c.slug}:${c.vid}:${c.qty}`).join(",")}&family=${crewKinds().join(",")}`;
 const lastOrder = () => S().orders.filter((o) => o.lines && o.lines.some(lineOf)).slice(-1)[0];
 function reorderCard() {
   const o = lastOrder(); if (!o) return "";
@@ -198,7 +226,7 @@ function renderShop() {
   const n = cartCount(); $("#bagCount").textContent = n ? `(${n})` : "";
   if (shopMode === "bag") return renderBag();
   const list = shopMode === "fits" ? PRODUCTS.filter(fits) : PRODUCTS;
-  $("#shopArea").innerHTML = reorderCard() + (shopMode === "fits" && kinds().length ? `<p class="note" style="margin:0 0 16px">Picked for a family with ${kinds().map((k) => CREWL[k].toLowerCase()).join(", ")}. Everyone on your roster can share these.</p>` : "") +
+  $("#shopArea").innerHTML = reorderCard() + (shopMode === "fits" && crewKinds().length ? `<p class="note" style="margin:0 0 16px">Picked for a family with ${crewKinds().map((k) => CREWL[k].toLowerCase()).join(", ")}. Everyone on your roster can share these.</p>` : "") +
     (list.length ? `<div class="grid">${list.map((p) => `<article class="prod"><button class="tile press" style="background:${TILE[p.color]}" data-pick="${p.slug}" aria-label="Choose options for ${esc(p.name)}"><span class="size">${esc(p.variants[0].label)}</span>${pic(p)}</button>
   <h3 class="d">${esc(p.name)}</h3><p>${esc(p.tagline)}</p><div class="crew">${p.crew.map((c) => `<span class="chip">${CREWL[c]}</span>`).join("")}</div>${fits(p) ? '<span class="fits">Fits your whole family</span>' : ""}
   <div class="row"><span class="price num">${p.variants.length > 1 ? "from " : ""}${money(Math.min(...p.variants.map((v) => v.price)))}</span><button class="add-btn press ${added[p.slug] ? "ok" : ""}" data-quick="${p.slug}" aria-label="Add ${esc(p.name)} to bag">${added[p.slug] ? "✓" : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'}</button></div></article>`).join("")}</div>`
@@ -227,7 +255,7 @@ const renderBadge = () => { const n = cartCount(), b = $("#cartBadge"); b.hidden
 
 /* ---------- cover + settings ---------- */
 function renderCover() {
-  $("#coverList").innerHTML = S().members.length ? S().members.map((m) => `<li><span class="mini"><span class="av">${face(m)}</span><span><b>${esc(m.name)}</b><small>${KIND[m.kind]}${age(m.birth) ? " · " + age(m.birth) : ""}</small></span></span><button class="sw" role="switch" aria-checked="${!!m.notify}" data-n="${m.id}" aria-label="Notify me about cover for ${esc(m.name)}"></button></li>`).join("") : "<li>Add family members first.</li>";
+  $("#coverList").innerHTML = S().members.length ? S().members.map((m) => `<li><span class="mini"><span class="av">${face(m)}</span><span><b>${esc(m.name)}</b><small>${kindLabel(m)}${age(m.birth) ? " · " + age(m.birth) : ""}</small></span></span><button class="sw" role="switch" aria-checked="${!!m.notify}" data-n="${m.id}" aria-label="Notify me about cover for ${esc(m.name)}"></button></li>`).join("") : "<li>Add family members first.</li>";
   document.querySelectorAll("[data-u]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.u === S().unit));
   $("#orders").innerHTML = S().orders.length ? `<div class="card"><ul class="list">${S().orders.slice().reverse().map((o) => `<li><span><b>${esc(o.id)}</b><small>${fmtD(o.date, true)} · ${o.items} item${o.items > 1 ? "s" : ""}</small></span><span class="num" style="font-weight:700">${money(o.total)}</span></li>`).join("")}</ul></div>` : `<div class="empty"><p>No demo orders yet.</p></div>`;
   $("#storeNote").textContent = store.mode === "supabase"
@@ -246,7 +274,7 @@ function openSheet(html) {
 }
 function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); newPic = null; lastFocus && lastFocus.focus && lastFocus.focus(); }
 const btns = '<p class="err" id="err" role="alert"></p><div class="actions"><button type="button" class="pill p2" data-close>Cancel</button><button class="pill p1">Save</button></div>';
-const memberSelect = (id) => `<div class="f"><label for="fm">Who</label><select id="fm" name="mid">${S().members.map((m) => `<option value="${m.id}" ${m.id === id ? "selected" : ""}>${esc(m.name)} (${KIND[m.kind]})</option>`).join("")}</select></div>`;
+const memberSelect = (id) => `<div class="f"><label for="fm">Who</label><select id="fm" name="mid">${S().members.map((m) => `<option value="${m.id}" ${m.id === id ? "selected" : ""}>${esc(m.name)} (${kindLabel(m)})</option>`).join("")}</select></div>`;
 function logSheet() {
   if (!S().members.length) return memberSheet();
   openSheet(`<h2 class="d" id="sheetTitle">Log check-in</h2><form id="fLog" novalidate>${memberSelect(sel().id)}
@@ -284,6 +312,7 @@ function memberSheet(id) {
   openSheet(`<h2 class="d" id="sheetTitle">${id ? "Edit member" : "Add member"}</h2><form id="fMem" novalidate data-id="${id || ""}">
   <div class="f"><span class="lab">Profile photo</span><div class="photo-pick"><div class="face" id="pv">${face(m)}</div><label class="pill p2" style="min-height:44px;padding:0 18px;font-size:14px">Choose photo<input type="file" accept="image/*" id="fpic"></label>${okSrc(m.photo) ? '<button type="button" class="link" id="rmPic">Remove</button>' : ""}</div><input type="hidden" name="photo" id="fphoto" value="keep"></div>
   <div class="f"><span class="lab" id="kl">Who are they</span><div class="opts" role="radiogroup" aria-labelledby="kl">${Object.keys(KIND).map((k) => `<label class="opt"><input type="radio" name="kind" value="${k}" ${m.kind === k ? "checked" : ""}><span>${glyph(k)}${KIND[k]}</span></label>`).join("")}</div></div>
+  <div class="f" id="spWrap" ${m.kind === "other" ? "" : "hidden"}><label for="fsp">What animal</label><input id="fsp" name="species" maxlength="20" value="${esc(m.species || "")}" placeholder="e.g. Rabbit, Parrot"></div>
   <div class="f"><label for="fnm">Name</label><input id="fnm" name="name" maxlength="24" required value="${esc(m.name)}"></div>
   <div class="two"><div class="f"><label for="fb">Birthday</label><input id="fb" name="birth" type="date" max="${today()}" value="${esc(m.birth)}"></div>
   <div class="f"><label for="fbr">Breed or note</label><input id="fbr" name="note" maxlength="30" value="${esc(m.note)}" placeholder="optional"></div></div>
@@ -336,10 +365,10 @@ function printReport(mid, days, inc) {
   const sorted = [...days].sort();
   const html = `<header><div><b>HUDDLE Family</b> · Health record for the vet</div><div>Printed ${fmtD(today(), true)}</div></header>
   <h1>${esc(m.name)}</h1>
-  <table class="kv"><tr><th>Species</th><td>${KIND[m.kind]}</td><th>Age</th><td>${age(m.birth) || "--"}${m.birth ? ` (born ${fmtD(m.birth, true)})` : ""}</td></tr>
+  <table class="kv"><tr><th>Species</th><td>${kindLabel(m)}</td><th>Age</th><td>${age(m.birth) || "--"}${m.birth ? ` (born ${fmtD(m.birth, true)})` : ""}</td></tr>
   <tr><th>Breed / note</th><td>${esc(m.note) || "--"}</td><th>Latest weight</th><td>${lw ? `${r1(W(lw.kg))} ${WU()} on ${fmtD(lw.date, true)}` : "--"}</td></tr>
   <tr><th>Days included</th><td colspan="3">${sorted.length} day${sorted.length > 1 ? "s" : ""}, ${fmtD(sorted[0], true)} to ${fmtD(sorted[sorted.length - 1], true)}</td></tr></table>
-  ${inc.logs && logs.length ? `<h2>Weight and height</h2><table class="grid"><tr><th>Date</th><th>Weight</th><th>Height</th><th>Note</th></tr>${logs.map((l) => `<tr><td>${fmtD(l.date, true)}</td><td>${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}</td><td>${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</td><td>${esc(l.note)}</td></tr>`).join("")}</table>` : ""}
+  ${inc.logs && logs.length ? `<h2>Weight and height</h2><table class="grid"><tr><th>Date</th><th>Weight</th><th>Height</th><th>Note</th></tr>${logs.map((l) => `<tr><td>${fmtD(l.date, true)}${flagsOf(l).length ? `<br><span class="tg">⚠ ${flagsOf(l).map((f) => flagText(m, f)).join("; ")}</span>` : ""}</td><td>${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}</td><td>${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</td><td>${esc(l.note)}</td></tr>`).join("")}</table>` : ""}
   ${inc.events && evs.length ? `<h2>Health log</h2>${evs.map((e) => `<div class="ev"><div class="evt"><b>${fmtD(e.date, true)}</b> · <span class="tg">${esc(e.type)}</span> ${esc(e.text)}</div>${inc.photos && okSrc(e.photo) ? `<img src="${esc(e.photo)}" alt="">` : ""}</div>`).join("")}` : ""}
   <footer>Recorded by the owner in the HUDDLE Family app. This is a log of observations, not a diagnosis.</footer>`;
   let el = $("#report"); if (!el) { el = document.createElement("div"); el.id = "report"; document.body.appendChild(el); }
@@ -409,14 +438,23 @@ document.addEventListener("change", async (e) => {
     let n = 0;
     if (await act(async () => { n = await store.addPhotos(t.dataset.album, blobs); })) { toast(`${n} photo${n > 1 ? "s" : ""} added.`); renderMember(); }
   }
-  if (t.name === "kind" && t.closest("#fMem") && $("#fphoto").value !== "new" && !$("#pv img")) $("#pv").innerHTML = glyph(t.value);
+  if (t.name === "kind" && t.closest("#fMem")) { $("#spWrap").hidden = t.value !== "other"; if ($("#fphoto").value !== "new" && !$("#pv img")) $("#pv").innerHTML = glyph(t.value); }
 });
 $("#scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
 
+function warnSheet({ mid, flags }) {
+  const m = S().members.find((x) => x.id === mid); if (!m) return;
+  openSheet(`<div class="warnbox"><span class="warnicon" aria-hidden="true">⚠</span><h2 class="d" id="sheetTitle">Big change for ${esc(m.name)}</h2>
+  ${flags.map((f) => `<p><b>${flagText(m, f)}.</b></p>`).join("")}
+  <p>Big jumps can have many causes, including a typo or a different scale. Double-check the number first. If it's right, it's worth asking your vet${m.kind === "kid" || m.kind === "you" ? " or doctor" : ""}.</p>
+  <p class="note">HUDDLE compares this reading with ${esc(m.name)}'s earlier ones. It's a simple statistical check, not a diagnosis.</p>
+  <button class="pill p1 full press" data-close>Got it</button></div>`);
+}
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f)), errEl = $("#err"), err = (t) => { errEl.textContent = t; };
+  let warn = null;
   if (f.id === "fRep") {
     const days = [...f.querySelectorAll("#repDays input:checked")].map((c) => c.value);
     if (!days.length) return err("Tick at least one day.");
@@ -428,7 +466,9 @@ document.addEventListener("submit", async (e) => {
     const w = v.w === "" ? null : +v.w, h = v.h === "" ? null : +v.h;
     if (!v.date) return err("Pick a date.");
     if (w == null && h == null) return err("Add a weight, a height, or both.");
-    if ((w != null && !(w > 0 && w < 1000)) || (h != null && !(h > 0 && h < 300))) return err("That number looks off. Check it and try again.");
+    if ((w != null && !(w > 0 && w < 6000)) || (h != null && !(h > 0 && h < 800))) return err("That number looks off. Check it and try again.");
+    const kgV = w == null ? null : r1(toKg(w) * 10) / 10, cmV = h == null ? null : r1(toCm(h) * 10) / 10;
+    warn = { mid: v.mid, flags: [unusual(v.mid, "kg", kgV, v.date), unusual(v.mid, "cm", cmV, v.date)].filter(Boolean) };
     if (!(await act(() => store.addLog({ mid: v.mid, date: v.date, kg: w == null ? null : r1(toKg(w) * 10) / 10, cm: h == null ? null : r1(toCm(h) * 10) / 10, note: v.note.trim() }), errEl))) return;
     L.sel = v.mid;
   } else if (f.id === "fEv") {
@@ -439,13 +479,15 @@ document.addEventListener("submit", async (e) => {
     evPic = null; L.sel = v.mid;
   } else if (f.id === "fMem") {
     if (!v.name.trim()) return err("Give them a name.");
-    const fields = { name: v.name.trim(), kind: v.kind, birth: v.birth, note: v.note.trim() }, id = f.dataset.id;
+    if (v.kind === "other" && !(v.species || "").trim()) return err("Tell us what animal they are.");
+    const fields = { name: v.name.trim(), kind: v.kind, species: v.kind === "other" ? v.species.trim() : "", birth: v.birth, note: v.note.trim() }, id = f.dataset.id;
     const photo = v.photo === "new" ? newPic : v.photo === "remove" ? null : "keep";
     let m = null;
     if (!(await act(async () => { if (id) await store.updateMember(id, fields, photo); else m = await store.addMember(fields, photo instanceof Blob ? photo : null); }, errEl))) return;
     if (m) L.sel = m.id;
   }
   closeSheet(); refresh();
+  if (warn && warn.flags.length) { const w0 = warn; setTimeout(() => warnSheet(w0), 450); }
 });
 
 /* ---------- arriving from the website ---------- */
@@ -456,7 +498,7 @@ async function arrive() {
   const q = new URLSearchParams(location.search);
   if (!q.has("family") && !q.has("bag")) return;
   history.replaceState(null, "", location.pathname + location.hash);
-  const missing = [...new Set((q.get("family") || "").split(","))].filter((k) => KIND[k] && !kinds().includes(k));
+  const missing = [...new Set((q.get("family") || "").split(","))].filter((k) => CREW_KINDS.includes(k) && !kinds().includes(k));
   for (const k of missing) await act(() => store.addMember({ name: NEWNAME[k], kind: k, birth: "", note: "" }, null));
   const lines = (q.get("bag") || "").split(",").map((x) => { const [slug, vid, n] = x.split(":"); return { slug, vid, sub: false, qty: Math.min(Math.max(parseInt(n) || 1, 1), 20) }; }).filter(lineOf);
   const id = q.get("order") || "";

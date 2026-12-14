@@ -83,6 +83,15 @@ alter table public.health_events add constraint health_events_type_check
 alter table public.health_events drop constraint if exists health_events_text_check;
 alter table public.health_events add constraint health_events_text_check check (char_length(text) between 1 and 200);
 
+-- v6: more kinds of family member (giraffe, or any animal the owner names), and room for big animals.
+alter table public.members add column if not exists species text not null default '' check (char_length(species) <= 20);
+alter table public.members drop constraint if exists members_kind_check;
+alter table public.members add constraint members_kind_check check (kind in ('dog','cat','kid','you','giraffe','other'));
+alter table public.checkins drop constraint if exists checkins_kg_check;
+alter table public.checkins add constraint checkins_kg_check check (kg > 0 and kg < 3000);
+alter table public.checkins drop constraint if exists checkins_cm_check;
+alter table public.checkins add constraint checkins_cm_check check (cm > 0 and cm < 800);
+
 create index if not exists checkins_member_idx on public.checkins(member_id, date);
 create index if not exists events_member_idx   on public.health_events(member_id, date);
 create index if not exists photos_member_idx   on public.photos(member_id, date);

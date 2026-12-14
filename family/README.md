@@ -6,6 +6,19 @@ HUDDLE 零食的附屬 App：記錄家裡寵物、小孩和自己的健康（身
 - PWA：可以「加入主畫面」，開起來像一個 App。
 - 不用註冊：每支手機打開時自動拿到一個訪客身分，各自只看得到自己家的資料。
 
+## v6 更新：要做的事
+
+1. **先**在 Supabase SQL Editor 重跑整份 `supabase/schema.sql`（成員多了長頸鹿與自訂物種、體重身高上限放寬）。
+2. 再推上 `Huddle-APP`，Netlify 自動部署。
+3. 已經打開過的手機：Cover → Sample family → Load（點兩下）。
+
+內容：
+- 成員類型：Dog、Cat、Kid / baby、Adult、Giraffe、Other（Other 可自己填物種）。
+- 範例 Max 改成 5 歲公的網紋長頸鹿，體重約 980–1,045 kg、身高約 4.6–4.75 m（量到角的頂端）。
+- 異常提醒：新體重或身高跟最近 5 筆相比，偏離平均 3 個標準差以上且差 5% 以上（紀錄少於 3 筆時：比上一筆差 10% 以上），就跳出提醒建議確認數字、詢問獸醫；清單與 PDF 也會標出 ⚠。只是統計比較，不是診斷。
+- 「Fits my family」和官網串接只看 HUDDLE 商品支援的成員（人、小孩、狗、貓）。
+- `sw.js` 版號 v6。
+
 ## v5 更新：要做的事
 
 1. **先**在 Supabase SQL Editor 重跑整份 `supabase/schema.sql`（health_events 加照片欄位與新類型）。
