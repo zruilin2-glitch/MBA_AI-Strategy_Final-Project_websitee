@@ -75,6 +75,14 @@ begin
   end if;
 end $$;
 
+-- v5: richer health log (stool, wound, vomit, appetite, food) with an optional photo.
+alter table public.health_events add column if not exists photo_path text;
+alter table public.health_events drop constraint if exists health_events_type_check;
+alter table public.health_events add constraint health_events_type_check
+  check (type in ('Vet visit','Checkup','Vaccine','Medication','Note','Stool','Wound','Vomit','Appetite','Food'));
+alter table public.health_events drop constraint if exists health_events_text_check;
+alter table public.health_events add constraint health_events_text_check check (char_length(text) between 1 and 200);
+
 create index if not exists checkins_member_idx on public.checkins(member_id, date);
 create index if not exists events_member_idx   on public.health_events(member_id, date);
 create index if not exists photos_member_idx   on public.photos(member_id, date);
@@ -93,7 +101,7 @@ end $$;
 create or replace function public.check_photo_path() returns trigger
 language plpgsql set search_path = public as $$
 begin
-  if new.path is not null and split_part(new.path, '/', 1) <> auth.uid()::text then
+  if new.path is not null and new.path !~ '^sample/[A-Za-z0-9_-]+\.jpg$' and split_part(new.path, '/', 1) <> auth.uid()::text then
     raise exception 'photo must be in your own folder';
   end if;
   return new;
@@ -102,7 +110,7 @@ end $$;
 create or replace function public.check_member_photo() returns trigger
 language plpgsql set search_path = public as $$
 begin
-  if new.photo_path is not null and split_part(new.photo_path, '/', 1) <> auth.uid()::text then
+  if new.photo_path is not null and new.photo_path !~ '^sample/[A-Za-z0-9_-]+\.jpg$' and split_part(new.photo_path, '/', 1) <> auth.uid()::text then
     raise exception 'photo must be in your own folder';
   end if;
   return new;
@@ -118,6 +126,8 @@ begin
 end $$;
 drop trigger if exists check_photo_path on public.photos;
 create trigger check_photo_path before insert or update on public.photos for each row execute function public.check_photo_path();
+drop trigger if exists check_event_photo on public.health_events;
+create trigger check_event_photo before insert or update of photo_path on public.health_events for each row execute function public.check_member_photo();
 drop trigger if exists check_member_photo on public.members;
 create trigger check_member_photo before insert or update of photo_path on public.members for each row execute function public.check_member_photo();
 

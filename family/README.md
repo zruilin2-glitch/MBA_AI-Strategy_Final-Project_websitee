@@ -6,6 +6,18 @@ HUDDLE 零食的附屬 App：記錄家裡寵物、小孩和自己的健康（身
 - PWA：可以「加入主畫面」，開起來像一個 App。
 - 不用註冊：每支手機打開時自動拿到一個訪客身分，各自只看得到自己家的資料。
 
+## v5 更新：要做的事
+
+1. **先**在 Supabase SQL Editor 重跑整份 `supabase/schema.sql`（health_events 加照片欄位與新類型）。
+2. 再推上 `Huddle-APP`，Netlify 自動部署。
+3. 已經打開過的手機：Cover → Sample family → Load（點兩下）換成新範例。
+
+內容：
+- Health log 新增 Stool、Wound、Vomit、Appetite、Food 類型，有快速選項，可附照片。
+- Vet report (PDF)：選日期範圍或勾選特定日期，選擇包含體重、紀錄、照片，用手機的列印「另存為 PDF」。
+- 範例家庭的 Max 附示範照片（`family/samples/`）與 10 天的觀察紀錄。
+- `sw.js` 版號 v5。
+
 ## v4 更新：要做的事
 
 - 只有前端改動，Supabase 不用動；推上 `Huddle-APP` 後 Netlify 自動部署。

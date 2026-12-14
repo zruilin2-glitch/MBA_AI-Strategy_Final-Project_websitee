@@ -200,3 +200,35 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gallery::-webkit-scrollbar{display:none}
 .gallery img{flex:none;width:78%;aspect-ratio:1;object-fit:cover;border-radius:24px;background:var(--oat);scroll-snap-align:center}
 .gallery img:only-child{width:100%}
+/* health log photos */
+.evth{width:48px;height:48px;border-radius:12px;overflow:hidden;border:0;padding:0;cursor:pointer;background:var(--card)}
+.evth img{width:100%;height:100%;object-fit:cover;display:block}
+.evpv{width:72px;height:72px;border-radius:16px;overflow:hidden;display:grid;place-items:center;font-size:12px;color:var(--soft);box-shadow:inset 0 0 0 2px var(--line);flex:none}
+.evpv img{width:100%;height:100%;object-fit:cover}
+#fEv .photo-pick input,#fRep .photo-pick input{position:absolute;width:1px;height:1px;opacity:0}
+/* vet report: pick days */
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:260px;overflow-y:auto}
+.day{position:relative}.day input{position:absolute;opacity:0;inset:0}
+.day span{display:block;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.day small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.day input:checked+span{border-color:var(--accent);background:rgb(47 93 58/.08)}
+.day input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* vet report: printed page */
+#report{display:none}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#1E3B27}
+  body>*:not(#report){display:none!important}
+  #report{display:block;font:11pt/1.45 "Nunito Sans",system-ui,sans-serif;color:#1E3B27}
+  #report header{display:flex;justify-content:space-between;border-bottom:2px solid #2F5D3A;padding-bottom:6px;font-size:9.5pt}
+  #report h1{font:700 30pt/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:#2F5D3A;margin:14px 0 8px}
+  #report h2{font:700 16pt/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:#2F5D3A;margin:18px 0 8px}
+  #report table{width:100%;border-collapse:collapse}
+  #report th,#report td{text-align:left;padding:5px 8px;border-bottom:1px solid #d9d3c4;vertical-align:top}
+  #report .kv th{width:18%;color:#555;font-weight:700}
+  #report .grid th{background:#F4EFE3}
+  #report .ev{break-inside:avoid;padding:8px 0;border-bottom:1px solid #d9d3c4}
+  #report .tg{display:inline-block;background:#E3C79A;border-radius:99px;padding:0 8px;font-weight:700;font-size:9.5pt}
+  #report .ev img{display:block;width:55mm;height:55mm;object-fit:cover;border-radius:8px;margin-top:6px}
+  #report footer{margin-top:18px;font-size:9pt;color:#555}
+}

@@ -65,7 +65,7 @@ const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.
 const S = () => store.S;
 
 /* photo sources: data: URLs (demo) or signed https URLs from Supabase Storage */
-const okSrc = (s) => typeof s === "string" && (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) || /^https:\/\/[^\s"'<>]+$/.test(s));
+const okSrc = (s) => typeof s === "string" && (/^samples\/[\w-]+\.jpg$/.test(s) || /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) || /^https:\/\/[^\s"'<>]+$/.test(s));
 const face = (m) => (okSrc(m.photo) ? `<img src="${esc(m.photo)}" alt="">` : glyph(m.kind));
 /* shrink photos before saving so a phone can hold a real album */
 const shrink = (file, max) => new Promise((ok, no) => {
@@ -147,7 +147,8 @@ function renderMember() {
   ${Ls.length ? `<div class="card"><ul class="rows">${Ls.slice().reverse().map((l) => `<li><span class="when">${fmtD(l.date, true)}${l.note ? `<span class="sub">${esc(l.note)}</span>` : ""}</span><span class="val num">${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}<span class="sub">${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</span></span><button class="x" data-del-log="${l.id}" aria-label="Delete check-in from ${fmtD(l.date, true)}">×</button></li>`).join("")}</ul></div>`
     : `<div class="empty"><p class="d">No check-ins yet.</p><p>Step on the scale, then log it here.</p></div>`}
   <div class="sec"><h2 class="d">Health log</h2><button class="link" data-act="event">+ Add</button></div>
-  ${E.length ? `<div class="card"><ul class="rows">${E.map((e) => `<li><span class="when"><span class="tag">${esc(e.type)}</span>${esc(e.text)}<span class="sub">${fmtD(e.date, true)}</span></span><span></span><button class="x" data-del-ev="${e.id}" aria-label="Delete ${esc(e.type)} entry">×</button></li>`).join("")}</ul></div>`
+  <button class="pill p1 full press" data-act="report" style="margin-bottom:12px">Vet report (PDF)</button>
+  ${E.length ? `<div class="card"><ul class="rows">${E.map((e) => `<li><span class="when"><span class="tag">${esc(e.type)}</span>${esc(e.text)}<span class="sub">${fmtD(e.date, true)}</span></span>${okSrc(e.photo) ? `<button class="evth" data-evphoto="${e.id}" aria-label="See photo"><img src="${esc(e.photo)}" alt="" loading="lazy"></button>` : "<span></span>"}<button class="x" data-del-ev="${e.id}" aria-label="Delete ${esc(e.type)} entry">×</button></li>`).join("")}</ul></div>`
     : `<div class="empty"><p class="d">Nothing logged.</p><p>Vet visits, vaccines and checkups go here.</p></div>`}`;
   drawChart();
 }
@@ -254,12 +255,28 @@ function logSheet() {
   <div class="f"><label for="fh">Height (${HU()})</label><input id="fh" name="h" type="number" inputmode="decimal" step="0.1" min="0" placeholder="optional"></div></div>
   <div class="f"><label for="fn">Note</label><input id="fn" name="note" maxlength="80" placeholder="optional, e.g. after a walk"></div>${btns}</form>`);
 }
+const EV_TYPES = ["Stool", "Wound", "Vomit", "Appetite", "Food", "Vet visit", "Checkup", "Vaccine", "Medication", "Note"];
+const EV_OPTS = {
+  Stool: ["Normal", "Firm", "Soft", "Watery", "Blood or mucus"],
+  Wound: ["New", "Same", "Healing", "Worse"],
+  Vomit: ["Once", "More than once"],
+  Appetite: ["Ate less", "Ate normally", "Ate more", "Drank less", "Drank more"],
+};
+const evOptsHtml = (type) => {
+  if (type === "Food") return `<div class="f"><label for="fo">Which HUDDLE snack</label><select id="fo" name="opt"><option value="">Something else</option>${PRODUCTS.map((p) => `<option>${esc(p.name)}</option>`).join("")}</select></div>`;
+  const o = EV_OPTS[type];
+  return o ? `<div class="f"><label for="fo">What you saw</label><select id="fo" name="opt">${o.map((x) => `<option>${x}</option>`).join("")}</select></div>` : "";
+};
+let evPic = null;
 function eventSheet() {
   if (!S().members.length) return memberSheet();
+  evPic = null;
   openSheet(`<h2 class="d" id="sheetTitle">Health log</h2><form id="fEv" novalidate>${memberSelect(sel().id)}
-  <div class="two"><div class="f"><label for="fd">Date</label><input id="fd" name="date" type="date" value="${today()}" required></div>
-  <div class="f"><label for="ft">Type</label><select id="ft" name="type">${["Vet visit", "Checkup", "Vaccine", "Medication", "Note"].map((t) => `<option>${t}</option>`).join("")}</select></div></div>
-  <div class="f"><label for="fx">What happened</label><input id="fx" name="text" maxlength="80" required placeholder="e.g. Annual checkup"></div>${btns}</form>`);
+  <div class="two"><div class="f"><label for="fd">Date</label><input id="fd" name="date" type="date" value="${today()}" max="${today()}" required></div>
+  <div class="f"><label for="ft">Type</label><select id="ft" name="type">${EV_TYPES.map((t) => `<option>${t}</option>`).join("")}</select></div></div>
+  <div id="evOpts">${evOptsHtml(EV_TYPES[0])}</div>
+  <div class="f"><label for="fx">Notes</label><input id="fx" name="text" maxlength="120" placeholder="e.g. after the park, color, where on the body"></div>
+  <div class="f"><span class="lab">Photo</span><div class="photo-pick"><div class="evpv" id="evpv">No photo</div><label class="pill p2" style="min-height:44px;padding:0 18px;font-size:14px">Add photo<input type="file" accept="image/*" id="evpic"></label></div></div>${btns}</form>`);
 }
 function memberSheet(id) {
   const m = S().members.find((x) => x.id === id) || { kind: "dog", name: "", birth: "", note: "", photo: "" };
@@ -289,6 +306,49 @@ function photoSheet(id) {
   openSheet(`<div class="viewer"><h2 class="d" id="sheetTitle">${esc(m.name)}</h2><img src="${esc(p.src)}" alt="Photo of ${esc(m.name)}"><p class="note">Added ${fmtD(p.date, true)}</p><div class="actions" style="margin-top:16px"><button class="pill p2" id="delPhoto" data-id="${p.id}">Delete</button><button class="pill p1" data-setface="${p.id}">Use as profile</button></div></div>`);
 }
 
+/* ---------- vet report (print to PDF) ---------- */
+const memberDays = (mid) => [...new Set([...S().logs, ...S().events].filter((x) => x.mid === mid).map((x) => x.date))].sort().reverse();
+function reportSheet() {
+  const m = sel(); if (!m) return;
+  const days = memberDays(m.id), from = days.length ? days[days.length - 1] : today();
+  openSheet(`<h2 class="d" id="sheetTitle">Vet report</h2><form id="fRep" novalidate>${memberSelect(m.id)}
+  <div class="two"><div class="f"><label for="rf">From</label><input id="rf" name="from" type="date" value="${ago(30) > from ? ago(30) : from}"></div><div class="f"><label for="rt">To</label><input id="rt" name="to" type="date" value="${today()}"></div></div>
+  <div class="f"><span class="lab">Days to include</span><div class="actions" style="margin-bottom:4px"><button type="button" class="link" data-act="allDays">Select all</button><button type="button" class="link" data-act="noDays">Clear</button></div><div id="repDays" class="days"></div></div>
+  <div class="f"><span class="lab">Include</span>
+    <label class="toggle"><span>Weight and height</span><input type="checkbox" name="incLogs" checked></label>
+    <label class="toggle"><span>Health log</span><input type="checkbox" name="incEvents" checked></label>
+    <label class="toggle"><span>Photos</span><input type="checkbox" name="incPhotos" checked></label></div>
+  <p class="err" id="err" role="alert"></p><button class="pill p1 full press">Make PDF</button>
+  <p class="note">Your phone's print screen opens. Choose <b>Save as PDF</b>, then share it with your vet.</p></form>`);
+  renderReportDays();
+}
+function renderReportDays() {
+  const f = $("#fRep"); if (!f) return;
+  const mid = f.mid.value, from = f.from.value || "0000", to = f.to.value || "9999";
+  const keep = new Set([...f.querySelectorAll("#repDays input:not(:checked)")].map((c) => c.value));
+  const days = memberDays(mid).filter((d) => d >= from && d <= to);
+  $("#repDays").innerHTML = days.length ? days.map((d) => { const n = S().events.filter((e) => e.mid === mid && e.date === d).length + S().logs.filter((l) => l.mid === mid && l.date === d).length; return `<label class="day"><input type="checkbox" value="${d}" ${keep.has(d) ? "" : "checked"}><span>${fmtD(d, true)}<small>${n} entr${n > 1 ? "ies" : "y"}</small></span></label>`; }).join("") : `<p class="note" style="margin:0">Nothing logged in these dates.</p>`;
+}
+function printReport(mid, days, inc) {
+  const m = S().members.find((x) => x.id === mid), set = new Set(days);
+  const logs = logsOf(mid).filter((l) => set.has(l.date)), evs = S().events.filter((e) => e.mid === mid && set.has(e.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const [lw] = latest(mid, "kg"), [lh] = latest(mid, "cm");
+  const sorted = [...days].sort();
+  const html = `<header><div><b>HUDDLE Family</b> · Health record for the vet</div><div>Printed ${fmtD(today(), true)}</div></header>
+  <h1>${esc(m.name)}</h1>
+  <table class="kv"><tr><th>Species</th><td>${KIND[m.kind]}</td><th>Age</th><td>${age(m.birth) || "--"}${m.birth ? ` (born ${fmtD(m.birth, true)})` : ""}</td></tr>
+  <tr><th>Breed / note</th><td>${esc(m.note) || "--"}</td><th>Latest weight</th><td>${lw ? `${r1(W(lw.kg))} ${WU()} on ${fmtD(lw.date, true)}` : "--"}</td></tr>
+  <tr><th>Days included</th><td colspan="3">${sorted.length} day${sorted.length > 1 ? "s" : ""}, ${fmtD(sorted[0], true)} to ${fmtD(sorted[sorted.length - 1], true)}</td></tr></table>
+  ${inc.logs && logs.length ? `<h2>Weight and height</h2><table class="grid"><tr><th>Date</th><th>Weight</th><th>Height</th><th>Note</th></tr>${logs.map((l) => `<tr><td>${fmtD(l.date, true)}</td><td>${l.kg != null ? `${r1(W(l.kg))} ${WU()}` : "--"}</td><td>${l.cm != null ? `${r1(H(l.cm))} ${HU()}` : "--"}</td><td>${esc(l.note)}</td></tr>`).join("")}</table>` : ""}
+  ${inc.events && evs.length ? `<h2>Health log</h2>${evs.map((e) => `<div class="ev"><div class="evt"><b>${fmtD(e.date, true)}</b> · <span class="tg">${esc(e.type)}</span> ${esc(e.text)}</div>${inc.photos && okSrc(e.photo) ? `<img src="${esc(e.photo)}" alt="">` : ""}</div>`).join("")}` : ""}
+  <footer>Recorded by the owner in the HUDDLE Family app. This is a log of observations, not a diagnosis.</footer>`;
+  let el = $("#report"); if (!el) { el = document.createElement("div"); el.id = "report"; document.body.appendChild(el); }
+  el.innerHTML = html;
+  closeSheet();
+  const imgs = [...el.querySelectorAll("img")];
+  Promise.all(imgs.map((i) => (i.complete ? 1 : new Promise((ok) => { i.onload = i.onerror = ok; setTimeout(ok, 4000); })))).then(() => setTimeout(() => { try { window.print(); } catch (x) { toast("Use your browser's Share or Print to save this page as a PDF."); } }, 150));
+}
+
 /* ---------- events ---------- */
 const arm = (t, label) => { if (t.dataset.armed) return true; t.dataset.armed = 1; const old = t.textContent; t.textContent = label; setTimeout(() => { if (t.isConnected) { t.textContent = old; delete t.dataset.armed; } }, 3000); return false; };
 const refresh = () => { renderRoster(); renderMember(); renderCover(); if (cur === "shop") renderShop(); saveLocal(); };
@@ -301,6 +361,9 @@ document.addEventListener("click", async (e) => {
   if (d.act === "member") return memberSheet(d.id);
   if (d.act === "log") return logSheet();
   if (d.act === "event") return eventSheet();
+  if (d.act === "report") return reportSheet();
+  if (d.act === "allDays" || d.act === "noDays") { document.querySelectorAll("#repDays input").forEach((c) => (c.checked = d.act === "allDays")); return; }
+  if (d.evphoto) { const ev = S().events.find((x) => x.id === d.evphoto); openSheet(`<div class="viewer"><h2 class="d" id="sheetTitle">${esc(ev.type)}</h2><img src="${esc(ev.photo)}" alt="${esc(ev.text)}"><p class="note">${fmtD(ev.date, true)} · ${esc(ev.text)}</p></div>`); return; }
   if (d.act === "checkout") { location.href = siteLink(L.cart); return; } // the bag empties when the order comes back
   if (d.act === "reorder") { location.href = siteLink(lastOrder().lines); return; }
   if (d.act === "sample") { if (await act(store.loadSample)) { L.sel = null; refresh(); } return; }
@@ -328,6 +391,12 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;
+  if (t.id === "ft" && t.closest("#fEv")) $("#evOpts").innerHTML = evOptsHtml(t.value);
+  if (t.id === "evpic" && t.files[0]) {
+    try { evPic = await shrink(t.files[0], 1200); $("#evpv").innerHTML = `<img src="${URL.createObjectURL(evPic)}" alt="">`; }
+    catch (x) { toast("That file could not be read as a photo."); }
+  }
+  if (t.closest && t.closest("#fRep")) renderReportDays();
   if (t.id === "fpic" && t.files[0]) {
     try { newPic = await shrink(t.files[0], 480); $("#fphoto").value = "new"; $("#pv").innerHTML = `<img src="${URL.createObjectURL(newPic)}" alt="">`; }
     catch (x) { toast("That file could not be read as a photo."); }
@@ -348,6 +417,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#shee
 document.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f)), errEl = $("#err"), err = (t) => { errEl.textContent = t; };
+  if (f.id === "fRep") {
+    const days = [...f.querySelectorAll("#repDays input:checked")].map((c) => c.value);
+    if (!days.length) return err("Tick at least one day.");
+    printReport(f.mid.value, days, { logs: !!v.incLogs, events: !!v.incEvents, photos: !!v.incPhotos });
+    return;
+  }
   if (f.id === "fPick") { addToCart(f.dataset.slug, v.vid, !!v.sub); closeSheet(); return; }
   if (f.id === "fLog") {
     const w = v.w === "" ? null : +v.w, h = v.h === "" ? null : +v.h;
@@ -357,10 +432,11 @@ document.addEventListener("submit", async (e) => {
     if (!(await act(() => store.addLog({ mid: v.mid, date: v.date, kg: w == null ? null : r1(toKg(w) * 10) / 10, cm: h == null ? null : r1(toCm(h) * 10) / 10, note: v.note.trim() }), errEl))) return;
     L.sel = v.mid;
   } else if (f.id === "fEv") {
-    if (!v.text.trim()) return err("Add a short description.");
+    const text = [v.opt || "", v.text.trim()].filter(Boolean).join(" · ");
+    if (!text && !evPic) return err("Add a note or a photo.");
     if (!v.date) return err("Pick a date.");
-    if (!(await act(() => store.addEvent({ mid: v.mid, date: v.date, type: v.type, text: v.text.trim() }), errEl))) return;
-    L.sel = v.mid;
+    if (!(await act(() => store.addEvent({ mid: v.mid, date: v.date, type: v.type, text: text || "Photo" }, evPic), errEl))) return;
+    evPic = null; L.sel = v.mid;
   } else if (f.id === "fMem") {
     if (!v.name.trim()) return err("Give them a name.");
     const fields = { name: v.name.trim(), kind: v.kind, birth: v.birth, note: v.note.trim() }, id = f.dataset.id;
